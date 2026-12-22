@@ -1,0 +1,10 @@
+{
+  "name": "guideme",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GuideMe — AI Career Path Finder & Student Support",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
