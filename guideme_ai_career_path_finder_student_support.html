@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuideMe — AI Career Path Finder &amp; Student Support</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0f7fa;
+      --ink: #002438;
+      --brand-main: #00507a;
+      --primary: #00507a;
+      --primary-mid: #00669b;
+      --primary-light: #0082c4;
+      --sky-soft: #e6f4f9;
+      --sky: #bae6f5;
+      --aqua: #80d4f0;
+      --teal: #5eead4;
+      --cream: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      position: relative;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      overflow-x: hidden;
+      background-image: radial-gradient(#00507a18 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Neo-Brutalist Surfaces */
+    .brutal {
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0px var(--ink);
+      border-radius: 16px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .brutal-sm {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      border-radius: 12px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .brutal-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .brutal-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    .brutal-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .brutal-btn:disabled,
+    .brutal-btn:disabled:hover,
+    .brutal-btn:disabled:active {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .brutal-input {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .brutal-input:focus {
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .pill {
+      border: 2px solid var(--ink);
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--ink);
+    }
+
+    /* Fullscreen Overlays */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--bg);
+      color: var(--ink);
+      background-image: radial-gradient(#00507a14 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .overlay-screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 36, 56, 0.58);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    /* Roadmap Tree Connector Lines */
+    .tree-root-stem {
+      width: 4px;
+      height: 28px;
+      background: var(--ink);
+      margin: 0 auto;
+    }
+
+    .tree-branch-bar {
+      height: 4px;
+      background: var(--ink);
+      width: 82%;
+      margin: 0 auto 20px auto;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .career-node-card {
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0px var(--ink);
+      border-radius: 16px;
+      min-height: 112px;
+      padding: 1rem;
+      background: #ffffff;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .career-node-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 8px 8px 0px var(--ink);
+    }
+
+    .career-node-card.selected {
+      background: var(--primary);
+      color: #ffffff;
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px var(--ink);
+    }
+
+    .career-node-card.selected .pill {
+      background: var(--teal);
+      color: var(--ink);
+    }
+
+    .career-node-card::before {
+      content: '';
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 14px;
+      background: var(--ink);
+    }
+
+    /* Fix tree connectors so they only show nicely on single-row desktop */
+    @media (max-width: 1279px) {
+      .tree-branch-bar,
+      .career-node-card::before {
+        display: none;
+      }
+    }
+
+    /* Prevent connector lines from colliding on rows 2+ */
+    #cfGrid > .career-node-card:nth-child(n + 6)::before {
+      display: none;
+    }
+
+    /* Step dots inside Career Finder */
+    .cf-step-dot {
+      width: 28px;
+      height: 10px;
+      border-radius: 9999px;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+      transition: background-color 0.18s ease, width 0.18s ease;
+    }
+
+    .cf-step-dot.active {
+      background: var(--primary);
+      width: 40px;
+    }
+
+    .cf-step-dot.done {
+      background: var(--teal);
+    }
+
+    /* Neo-Brutalist Skeleton Loading Animation */
+    @keyframes skeletonShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .skeleton-block {
+      background: linear-gradient(90deg, #e6f4f9 25%, #bae6f5 50%, #e6f4f9 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.4s ease-in-out infinite;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+    }
+
+    .skeleton-card {
+      border: 2.5px solid var(--ink);
+      box-shadow: 5px 5px 0px var(--ink);
+      border-radius: 16px;
+      min-height: 112px;
+      padding: 1rem;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      position: relative;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(0.985); }
+    }
+
+    .skeleton-status-pulse {
+      animation: statusPulse 1.6s ease-in-out infinite;
+    }
+
+    /* Smooth Pulse */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+    .pulse-dot { animation: pulseDot 1.6s infinite; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e6f4f9; }
+    ::-webkit-scrollbar-thumb { background: #00507a; border-radius: 99px; }
+    /* Animated Particle Background (Scrollable with full document) */
+    #bgParticles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    main,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Career Finder Form Blueprint & Compass Background Animation */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinSlowReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(8px, -12px) rotate(8deg); }
+    }
+
+    @keyframes driftReverse {
+      0%, 100% { transform: translate(0, 0) rotate(45deg); }
+      50% { transform: translate(-10px, 10px) rotate(36deg); }
+    }
+
+    .cf-spin-slow {
+      animation: spinSlow 36s linear infinite;
+    }
+
+    .cf-spin-slow-reverse {
+      animation: spinSlowReverse 26s linear infinite;
+    }
+
+    .cf-float-slow {
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+
+    .cf-drift-reverse {
+      animation: driftReverse 11s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cf-spin-slow,
+      .cf-spin-slow-reverse,
+      .cf-float-slow,
+      .cf-drift-reverse {
+        animation: none !important;
+      }
+    }
+
+    /* Career Finder Results Aurora Wave & Light-Ray Shimmer Animation */
+    #cfResultsWrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 1.5rem 0.75rem;
+    }
+
+    @keyframes auroraDriftA {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(38px, -22px) scale(1.12); }
+      66% { transform: translate(-24px, 18px) scale(0.95); }
+    }
+
+    @keyframes auroraDriftB {
+      0%, 100% { transform: translate(0, 0) scale(1.05); }
+      40% { transform: translate(-42px, 26px) scale(0.92); }
+      75% { transform: translate(28px, -16px) scale(1.1); }
+    }
+
+    @keyframes auroraDriftC {
+      0%, 100% { transform: translate(0, 0) scale(0.96); }
+      50% { transform: translate(22px, 30px) scale(1.14); }
+    }
+
+    @keyframes auroraRaySweep {
+      0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+      25% { opacity: 0.45; }
+      50% { opacity: 0.25; }
+      100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+    }
+
+    .cf-aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(56px);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .cf-aurora-orb-1 {
+      width: 280px;
+      height: 280px;
+      top: -60px;
+      left: -40px;
+      background: radial-gradient(circle, rgba(0, 80, 122, 0.34) 0%, rgba(0, 80, 122, 0) 70%);
+      animation: auroraDriftA 14s ease-in-out infinite;
+    }
+
+    .cf-aurora-orb-2 {
+      width: 320px;
+      height: 320px;
+      top: 18%;
+      right: -70px;
+      background: radial-gradient(circle, rgba(0, 130, 196, 0.30) 0%, rgba(0, 130, 196, 0) 70%);
+      animation: auroraDriftB 17s ease-in-out infinite;
+    }
+
+    .cf-aurora-orb-3 {
+      width: 260px;
+      height: 260px;
+      bottom: -50px;
+      left: 32%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.36) 0%, rgba(45, 212, 191, 0) 70%);
+      animation: auroraDriftC 13s ease-in-out infinite;
+    }
+
+    .cf-aurora-ray {
+      position: absolute;
+      top: -20%;
+      bottom: -20%;
+      width: 34%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      animation: auroraRaySweep 11s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cf-aurora-orb-1,
+      .cf-aurora-orb-2,
+      .cf-aurora-orb-3,
+      .cf-aurora-ray {
+        animation: none !important;
+      }
+    }
+
+    /* Live Chat & Mentor Panel: Rising Soft Bubbles & Gentle Corner Ripple Waves */
+    @keyframes rippleExpand {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.25;
+      }
+      100% {
+        transform: scale(1.35);
+        opacity: 0;
+      }
+    }
+
+    @keyframes bubbleRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.92);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--bubble-opacity, 0.22);
+      }
+      50% {
+        transform: translate3d(var(--bubble-sway, 14px), -52vh, 0) scale(1);
+        opacity: var(--bubble-opacity, 0.22);
+      }
+      88% {
+        opacity: var(--bubble-opacity, 0.18);
+      }
+      100% {
+        transform: translate3d(calc(var(--bubble-sway, 14px) * -0.6), -108vh, 0) scale(1.06);
+        opacity: 0;
+      }
+    }
+
+    .chat-bg-decor {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .chat-ripple-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 2px solid rgba(0, 80, 122, 0.26);
+      animation: rippleExpand 9s ease-out infinite;
+      will-change: transform, opacity;
+    }
+
+    .chat-ripple-ring.alt {
+      border-color: rgba(0, 130, 196, 0.24);
+    }
+
+    .chat-bubble {
+      position: absolute;
+      bottom: -48px;
+      border-radius: 9999px;
+      border: 2px solid rgba(0, 80, 122, 0.25);
+      background: rgba(45, 212, 191, 0.12);
+      animation: bubbleRise linear infinite;
+      will-change: transform, opacity;
+    }
+
+    .chat-bubble.tone-blue {
+      border-color: rgba(0, 130, 196, 0.26);
+      background: rgba(0, 130, 196, 0.08);
+    }
+
+    .chat-bubble.tone-deep {
+      border-color: rgba(0, 80, 122, 0.22);
+      background: rgba(0, 80, 122, 0.06);
+    }
+
+    .chat-bubble.hollow {
+      background: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .chat-ripple-ring,
+      .chat-bubble {
+        animation: none !important;
+        opacity: 0.12;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#f0f7fa] text-[#002438]">
+
+  <!-- ======================= ANIMATED PARTICLE BACKGROUND ======================= -->
+  <canvas id="bgParticles" aria-hidden="true"></canvas>
+
+  <!-- ======================= NAVBAR ======================= -->
+  <header class="sticky top-0 z-40 bg-[#f0f7fa]/95 backdrop-blur border-b-[3px] border-[#002438]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-2.5 font-black text-xl tracking-tight text-[#002438]">
+        <span class="w-9 h-9 rounded-xl bg-[#00507a] text-white border-[2.5px] border-[#002438] shadow-[2px_2px_0_#002438] flex items-center justify-center text-lg">🧭</span>
+        <span>Guide<span class="text-[#0082c4]">Me</span></span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-2">
+        <a href="#pillars" class="px-3 py-1.5 font-bold text-sm text-[#002438] hover:text-[#0082c4] hover:underline">Roadmap</a>
+        <a href="#mentors" class="px-3 py-1.5 font-bold text-sm text-[#002438] hover:text-[#0082c4] hover:underline">Mentors</a>
+        <button type="button" onclick="openCareerFinder()" class="brutal-btn bg-[#00507a] text-white px-4 py-1.5 text-sm">
+          🗺️ Career Finder
+        </button>
+        <button type="button" onclick="openCloudStatusModal()" id="cloudStatusBtn" class="brutal-btn bg-[#ffffff] px-3 py-1.5 text-xs">
+          ☁️ Cloud Status
+        </button>
+        <button type="button" onclick="openMentorLogin()" class="brutal-btn bg-[#bae6f5] px-3.5 py-1.5 text-sm">
+          🔐 Mentor Panel
+        </button>
+        <button type="button" id="sfxToggleBtn" onclick="GuideMeSFX.toggleMute()" class="brutal-btn bg-white px-3 py-1.5 text-sm" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" aria-pressed="false">
+          🔊
+        </button>
+        <button type="button" onclick="openMentorPicker()" class="brutal-btn bg-[#5eead4] px-4 py-1.5 text-sm">
+          Talk Now →
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button type="button" onclick="toggleMobileMenu()" class="md:hidden brutal-btn bg-[#00507a] text-white px-3 py-1.5 text-sm">
+        ☰
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="hidden md:hidden border-t-[3px] border-[#002438] bg-[#f0f7fa] px-4 py-4 space-y-2.5">
+      <button type="button" onclick="openCareerFinder(); toggleMobileMenu();" class="w-full brutal-btn bg-[#00507a] text-white py-2.5 text-sm">
+        🗺️ AI Career Path Finder
+      </button>
+      <button type="button" onclick="openMentorPicker(); toggleMobileMenu();" class="w-full brutal-btn bg-[#5eead4] py-2.5 text-sm">
+        💬 Talk to a Mentor Now
+      </button>
+      <button type="button" onclick="openMentorLogin(); toggleMobileMenu();" class="w-full brutal-btn bg-[#bae6f5] py-2.5 text-sm">
+        🔐 Mentor Panel
+      </button>
+      <button type="button" onclick="GuideMeSFX.toggleMute(); toggleMobileMenu();" id="sfxToggleBtnMobile" class="w-full brutal-btn bg-white py-2 text-xs">
+        🔊 Sound Effects: On
+      </button>
+      <button type="button" onclick="openCloudStatusModal(); toggleMobileMenu();" class="w-full brutal-btn bg-white py-2 text-xs">
+        ☁️ Cloud Status
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================= HERO SECTION ======================= -->
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 space-y-20">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="flex flex-wrap gap-2">
+          <span class="pill bg-[#bae6f5]">
+            <span class="w-2 h-2 rounded-full bg-[#00507a] pulse-dot"></span>
+            AI Career Roadmap • After 10th &amp; 12th
+          </span>
+          <span class="pill bg-[#e6f4f9]">Bonus: Safe Emotional Support</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05] tracking-tight text-[#002438]">
+          Find Your Path. <br />
+          <span class="inline-block bg-[#00507a] text-white border-[3px] border-[#002438] px-3 py-0.5 rounded-2xl shadow-[4px_4px_0_#002438] mt-1">Build Your Future.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg font-medium text-[#002438]/80 max-w-xl leading-relaxed">
+          Answer <strong>3 quick questions</strong> in our <strong>AI Career Path Finder</strong> to unlock creative, practical career roadmaps after 10th &amp; 12th — plus talk to trusted mentors anytime you need career clarity or a little extra emotional support.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button type="button" onclick="openCareerFinder()" class="brutal-btn bg-[#00507a] text-white px-6 py-3.5 text-base">
+            🗺️ Find My Career Path →
+          </button>
+          <button type="button" onclick="openMentorPicker('emotional')" class="brutal-btn bg-[#bae6f5] px-6 py-3.5 text-base">
+            💛 Need Emotional Support?
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Right Card: Quick Career Launch -->
+      <div class="lg:col-span-5">
+        <div class="brutal bg-[#00507a] text-white p-6 sm:p-7 space-y-4 relative">
+          <div class="flex items-center justify-between">
+            <span class="pill bg-[#5eead4] text-[#002438]">Quick Career Launch</span>
+            <span class="text-2xl">🚀</span>
+          </div>
+          <div class="brutal-sm bg-white text-[#002438] p-4 space-y-3">
+            <p class="text-xs font-black uppercase text-[#00669b]">3-Step AI Roadmap</p>
+            <div class="space-y-2 text-sm font-extrabold">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#00507a] text-white border-2 border-[#002438] flex items-center justify-center text-xs shrink-0">1</span>
+                <span>Stream / Class</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#5eead4] text-[#002438] border-2 border-[#002438] flex items-center justify-center text-xs shrink-0">2</span>
+                <span>Passion <span class="text-[#00669b]/75 font-bold text-xs">(Optional)</span></span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#bae6f5] text-[#002438] border-2 border-[#002438] flex items-center justify-center text-xs shrink-0">3</span>
+                <span>Hobby <span class="text-[#00669b]/75 font-bold text-xs">(Optional)</span></span>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="openCareerFinder()" class="w-full brutal-btn bg-[#5eead4] text-[#002438] py-3 px-4 text-sm sm:text-base">
+            ✨ Launch AI Career Finder →
+          </button>
+          <div class="flex items-center justify-between gap-2 text-xs font-bold pt-1">
+            <button type="button" onclick="openMentorPicker('emotional')" class="text-[#e6f4f9] hover:text-[#5eead4] hover:underline text-left">
+              Feeling stressed? Chat with Sakhsi Mam →
+            </button>
+            <span id="heroOnlineSummary" class="px-2.5 py-1 rounded-full bg-[#bae6f5] text-[#002438] border-2 border-[#002438] shrink-0">Live Sync Ready</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= TWO PILLARS ======================= -->
+    <section id="pillars" class="space-y-6">
+      <div class="space-y-2">
+        <span class="pill bg-[#00507a] text-white">Built for Your Future</span>
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-[#002438]">Career First. Support Always.</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+        <div class="md:col-span-7 brutal bg-[#bae6f5] text-[#002438] p-7 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-[#002438] shadow-[3px_3px_0_#002438] flex items-center justify-center text-2xl">🚀</div>
+              <span class="pill bg-[#00507a] text-white">Primary Focus</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black">Career Advice &amp; AI Roadmaps</h3>
+            <p class="font-medium text-[#002438]/85 leading-relaxed">
+              Confused between Science, Commerce, Arts, or something creative? Use our <strong>3-step AI Career Path Finder</strong> to map out streams, entrance exams, and offbeat careers — or get 1-on-1 guidance from <strong>MA sir</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 pt-2">
+            <button type="button" onclick="openCareerFinder()" class="brutal-btn bg-[#00507a] text-white px-5 py-2.5 text-sm">
+              🗺️ Launch AI Career Finder
+            </button>
+            <button type="button" onclick="openMentorPicker('career')" class="brutal-btn bg-white px-4 py-2.5 text-sm">
+              Chat with MA sir →
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 brutal bg-[#e6f4f9] text-[#002438] p-7 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-12 h-12 rounded-2xl bg-white border-[2.5px] border-[#002438] shadow-[3px_3px_0_#002438] flex items-center justify-center text-2xl">💛</div>
+              <span class="pill bg-white">Bonus Space</span>
+            </div>
+            <h3 class="text-2xl font-black">Emotional Support</h3>
+            <p class="font-medium text-[#002438]/85 leading-relaxed">
+              Need a break from career stress, exam anxiety, or overthinking? Talk privately without judgment with <strong>Sakhsi Mam</strong> whenever you need a calm space to breathe.
+            </p>
+          </div>
+          <div class="pt-2">
+            <button type="button" onclick="openMentorPicker('emotional')" class="brutal-btn bg-[#5eead4] px-5 py-2.5 text-sm">
+              Chat with Sakhsi Mam →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= THREE WAYS TO CONNECT ======================= -->
+    <section class="space-y-6">
+      <div class="space-y-2">
+        <span class="pill bg-[#5eead4]">Simple Steps</span>
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-[#002438]">Three Ways to Connect</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="brutal bg-white p-6 space-y-3">
+          <span class="pill bg-[#00507a] text-white">01 • Live Chat</span>
+          <h3 class="text-xl font-black">Text Instantly</h3>
+          <p class="text-sm font-medium text-[#002438]/80">Share your details, pick a mentor, and jump straight into a real-time chat room.</p>
+          <button type="button" onclick="openMentorPicker()" class="brutal-btn bg-[#5eead4] w-full py-2 text-sm mt-2">Open Chat</button>
+        </div>
+        <div class="brutal bg-white p-6 space-y-3">
+          <span class="pill bg-[#bae6f5]">02 • Voice Call</span>
+          <h3 class="text-xl font-black">Quick Call</h3>
+          <p class="text-sm font-medium text-[#002438]/80">Need to hear a calm voice? Voice calling is currently being upgraded for students.</p>
+          <button type="button" onclick="openUpdatingModal('Voice Call')" class="brutal-btn bg-[#e6f4f9] w-full py-2 text-sm mt-2">Voice Call</button>
+        </div>
+        <div class="brutal bg-white p-6 space-y-3">
+          <span class="pill bg-[#80d4f0]">03 • Video Session</span>
+          <h3 class="text-xl font-black">Face-to-Face</h3>
+          <p class="text-sm font-medium text-[#002438]/80">1-on-1 video mentoring sessions are coming soon inside the platform.</p>
+          <button type="button" onclick="openUpdatingModal('Video Call')" class="brutal-btn bg-[#e6f4f9] w-full py-2 text-sm mt-2">Video Call</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= MENTORS GRID ======================= -->
+    <section id="mentors" class="space-y-6">
+      <div class="space-y-2">
+        <span class="pill bg-[#bae6f5]">Your Guides</span>
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-[#002438]">Meet Your Mentors</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="mentorsGrid">
+        <!-- Rendered dynamically by renderMentors() -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="border-t-[3px] border-[#002438] bg-[#00507a] text-white py-8 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm font-semibold">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">🧭</span>
+        <span>GuideMe — AI Career Path Finder &amp; Student Support</span>
+      </div>
+      <div class="flex items-center gap-4 text-[#e6f4f9]">
+        <button type="button" onclick="openCareerFinder()" class="hover:text-[#5eead4]">AI Career Finder</button>
+        <button type="button" onclick="openMentorLogin()" class="hover:text-[#5eead4]">Mentor Panel</button>
+        <button type="button" onclick="openCloudStatusModal()" class="hover:text-[#5eead4]">Cloud Status</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================= OVERLAY 1: SELECT MENTOR ======================= -->
+  <div id="mentorPickerView" class="overlay-screen p-4 sm:p-8">
+    <div class="max-w-4xl w-full mx-auto space-y-6 shrink-0">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <span class="pill bg-[#00507a] text-white">Step 1 of 2</span>
+          <h2 class="text-2xl sm:text-4xl font-black mt-2 text-[#002438]">Select Your Mentor</h2>
+        </div>
+        <button type="button" onclick="closeAllOverlays()" class="brutal-btn bg-white px-4 py-2 text-sm">✕ Close</button>
+      </div>
+      <div id="mentorPickerCards" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </div>
+  </div>
+
+  <!-- ======================= OVERLAY 2: LIVE CHAT SESSION ======================= -->
+  <div id="sessionView" class="overlay-screen">
+    <!-- Fourth Distinct Background Animation: Gentle Corner Ripple Waves & Rising Soft Bubbles -->
+    <div id="sessionBgDecor" class="chat-bg-decor select-none" aria-hidden="true">
+      <!-- Bottom-left concentric ripple rings -->
+      <div class="chat-ripple-ring" style="width: 240px; height: 240px; bottom: -90px; left: -90px; animation-delay: 0s;"></div>
+      <div class="chat-ripple-ring alt" style="width: 240px; height: 240px; bottom: -90px; left: -90px; animation-delay: 3s;"></div>
+      <div class="chat-ripple-ring" style="width: 240px; height: 240px; bottom: -90px; left: -90px; animation-delay: 6s;"></div>
+      <!-- Top-right subtle concentric ripple rings -->
+      <div class="chat-ripple-ring alt" style="width: 200px; height: 200px; top: -80px; right: -80px; animation-delay: 1.5s;"></div>
+      <div class="chat-ripple-ring" style="width: 200px; height: 200px; top: -80px; right: -80px; animation-delay: 5.5s;"></div>
+      <!-- Softly rising bubbles -->
+      <span class="chat-bubble" style="left: 6%; width: 16px; height: 16px; --bubble-opacity: 0.22; --bubble-sway: 14px; animation-duration: 14s; animation-delay: -2s;"></span>
+      <span class="chat-bubble tone-blue hollow" style="left: 15%; width: 26px; height: 26px; --bubble-opacity: 0.18; --bubble-sway: -16px; animation-duration: 18s; animation-delay: -8s;"></span>
+      <span class="chat-bubble tone-deep" style="left: 27%; width: 12px; height: 12px; --bubble-opacity: 0.24; --bubble-sway: 10px; animation-duration: 13s; animation-delay: -5s;"></span>
+      <span class="chat-bubble" style="left: 41%; width: 22px; height: 22px; --bubble-opacity: 0.16; --bubble-sway: -12px; animation-duration: 17s; animation-delay: -11s;"></span>
+      <span class="chat-bubble tone-blue" style="left: 54%; width: 14px; height: 14px; --bubble-opacity: 0.25; --bubble-sway: 18px; animation-duration: 15s; animation-delay: -3s;"></span>
+      <span class="chat-bubble hollow" style="left: 66%; width: 28px; height: 28px; --bubble-opacity: 0.14; --bubble-sway: -14px; animation-duration: 20s; animation-delay: -14s;"></span>
+      <span class="chat-bubble tone-deep" style="left: 77%; width: 18px; height: 18px; --bubble-opacity: 0.20; --bubble-sway: 12px; animation-duration: 16s; animation-delay: -7s;"></span>
+      <span class="chat-bubble tone-blue hollow" style="left: 87%; width: 12px; height: 12px; --bubble-opacity: 0.26; --bubble-sway: -10px; animation-duration: 12s; animation-delay: -1s;"></span>
+      <span class="chat-bubble" style="left: 93%; width: 20px; height: 20px; --bubble-opacity: 0.18; --bubble-sway: -15px; animation-duration: 19s; animation-delay: -10s;"></span>
+    </div>
+
+    <div class="relative z-10 max-w-4xl w-full mx-auto flex flex-col h-[100dvh] max-h-[100dvh] p-3 sm:p-6 gap-3">
+      <!-- Chat Header -->
+      <div class="brutal bg-[#00507a] text-white px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="sessionMentorAvatar" class="w-11 h-11 rounded-xl bg-white border-[2.5px] border-[#002438] flex items-center justify-center text-xl shrink-0">👨‍🏫</div>
+          <div class="min-w-0">
+            <h3 id="sessionMentorName" class="font-black text-base sm:text-lg truncate">Mentor</h3>
+            <p id="sessionStatusText" class="text-xs font-bold text-[#e6f4f9] truncate">Wait until your mentor reaches here.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openUpdatingModal('Voice Call')" class="brutal-btn bg-white px-2.5 py-1.5 text-xs">📞</button>
+          <button type="button" onclick="openUpdatingModal('Video Call')" class="brutal-btn bg-white px-2.5 py-1.5 text-xs">📹</button>
+          <button type="button" onclick="leaveStudentSession()" class="brutal-btn bg-[#bae6f5] px-3 py-1.5 text-xs">Exit</button>
+        </div>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="sessionMessages" class="brutal bg-white flex-1 min-h-0 p-4 overflow-y-auto space-y-3"></div>
+
+      <!-- Input Bar -->
+      <form id="sessionChatForm" class="flex gap-2 shrink-0">
+        <input id="sessionChatInput" type="text" placeholder="Type your message here..." autocomplete="off"
+          class="brutal-input flex-1 px-4 py-3 text-sm sm:text-base font-medium" />
+        <button type="submit" class="brutal-btn bg-[#00507a] text-white px-5 py-3 text-sm sm:text-base">Send →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= OVERLAY 3: AI CAREER PATH FINDER ======================= -->
+  <div id="careerFinderView" class="overlay-screen p-4 sm:p-8">
+    <div class="max-w-5xl w-full mx-auto space-y-6 pb-12 shrink-0">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="pill bg-[#00507a] text-white">✨ AI Career Roadmap</span>
+          <h2 class="text-2xl sm:text-4xl font-black mt-1.5 text-[#002438]">Career Path Finder</h2>
+          <p class="text-sm font-medium text-[#002438]/75 mt-1">Answer 3 quick questions — one at a time — to map out creative career options.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="cfFindAnotherBtn" onclick="resetCareerFinder()" class="hidden brutal-btn bg-[#5eead4] px-4 py-2 text-sm">
+            ↺ Find Another
+          </button>
+          <button type="button" onclick="closeAllOverlays()" class="brutal-btn bg-white px-4 py-2 text-sm">✕ Close</button>
+        </div>
+      </div>
+
+      <!-- 3-Step Indicator & Progress Bar + Form Card -->
+      <form id="careerFinderForm" class="space-y-4">
+        <!-- Step Dots & Progress Bar -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2" aria-label="Wizard steps">
+              <span id="cfDot1" class="cf-step-dot active"></span>
+              <span id="cfDot2" class="cf-step-dot"></span>
+              <span id="cfDot3" class="cf-step-dot"></span>
+            </div>
+            <span id="cfStepLabel" class="pill bg-white">Step 1 of 3</span>
+          </div>
+          <div class="w-full h-3 bg-white border-2 border-[#002438] rounded-full overflow-hidden">
+            <div id="cfProgressFill" class="h-full bg-gradient-to-r from-[#00507a] to-[#0082c4] border-r-2 border-[#002438] transition-all duration-300" style="width: 33.33%;"></div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="brutal bg-[#e6f4f9] p-5 sm:p-7 space-y-5 relative overflow-hidden">
+          <!-- Distinct Geometric Blueprint & Rotating Compass Background Layer -->
+          <div id="cfFormBgDecor" aria-hidden="true" style="position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;" class="select-none">
+            <!-- Rotating Concentric Dashed Radar / Compass Rings (Bottom-Right) -->
+            <div class="absolute -bottom-24 -right-24 w-72 h-72 sm:w-80 sm:h-80 rounded-full border-[2.5px] border-dashed border-[#00507a]/20 cf-spin-slow"></div>
+            <div class="absolute -bottom-14 -right-14 w-52 h-52 sm:w-60 sm:h-60 rounded-full border-[2px] border-dashed border-[#0082c4]/25 cf-spin-slow-reverse"></div>
+            <div class="absolute -bottom-4 -right-4 w-32 h-32 sm:w-36 sm:h-36 rounded-full border-[2px] border-[#2dd4bf]/35 cf-spin-slow"></div>
+
+            <!-- Gently Floating Geometric Neo-Brutalist Shapes -->
+            <div class="absolute top-6 right-12 w-8 h-8 rounded-lg border-[2.5px] border-[#00507a]/20 cf-float-slow"></div>
+            <div class="absolute top-1/2 left-5 w-6 h-6 border-[2.5px] border-[#0082c4]/25 cf-drift-reverse" style="transform: rotate(45deg);"></div>
+            <div class="absolute bottom-8 left-16 w-10 h-10 rounded-full border-[2.5px] border-[#2dd4bf]/35 cf-float-slow" style="animation-delay: -3s;"></div>
+            <div class="absolute top-10 left-1/3 w-4 h-4 rounded-full bg-[#0082c4]/10 border-2 border-[#00507a]/15 cf-float-slow" style="animation-delay: -5s;"></div>
+
+            <!-- Crisp "+" Blueprint Crosshairs -->
+            <span class="absolute top-5 left-6 text-2xl font-black text-[#00507a]/20 leading-none cf-float-slow">+</span>
+            <span class="absolute bottom-10 right-1/3 text-xl font-black text-[#0082c4]/25 leading-none cf-float-slow" style="animation-delay: -2s;">+</span>
+            <span class="absolute top-1/3 right-8 text-lg font-black text-[#2dd4bf]/40 leading-none cf-float-slow" style="animation-delay: -4s;">+</span>
+          </div>
+
+          <!-- Form Content Wrapper (keeps all controls crisp & clickable above decor) -->
+          <div class="relative z-20 space-y-5" style="position:relative; z-index:20;">
+            <!-- STEP 1: Stream / Class (Required) -->
+            <div id="cfStep1" class="space-y-4">
+              <div class="space-y-1">
+                <span class="pill bg-white">Question 1 • Required</span>
+                <label for="cfStream" class="block text-xl sm:text-2xl font-black text-[#002438] pt-1">
+                  What is your current stream or class?
+                </label>
+                <p class="text-sm font-medium text-[#00669b]">Choose your stream so we can tailor creative &amp; practical Indian career paths.</p>
+              </div>
+              <select id="cfStream" class="brutal-input w-full px-4 py-3 text-base font-bold" required>
+                <option value="Science (PCM)">Science (PCM)</option>
+                <option value="Science (PCB)">Science (PCB)</option>
+                <option value="Commerce">Commerce</option>
+                <option value="Arts / Humanities">Arts / Humanities</option>
+                <option value="Class 9–10 (Undecided)">Class 9–10 (Undecided)</option>
+              </select>
+              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button type="button" onclick="goToCareerStep(2)" class="brutal-btn bg-[#00507a] text-white px-6 py-2.5 text-sm sm:text-base">
+                  Next →
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Passion (Optional) -->
+            <div id="cfStep2" class="hidden space-y-4">
+              <div class="space-y-1">
+                <span class="pill bg-white">Question 2 • Optional</span>
+                <label for="cfPassion" class="block text-xl sm:text-2xl font-black text-[#002438] pt-1">
+                  What is your passion?
+                </label>
+                <p class="text-sm font-medium text-[#00669b]">Leave blank if you're unsure — we'll still suggest creative paths for you.</p>
+              </div>
+              <input id="cfPassion" type="text" placeholder="e.g. Storytelling, Tech, Music (leave blank if unsure)"
+                class="brutal-input w-full px-4 py-3 text-base font-semibold" />
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button type="button" onclick="goToCareerStep(1)" class="brutal-btn bg-white px-5 py-2.5 text-sm">
+                  ← Back
+                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="skipCareerStep(2)" class="brutal-btn bg-white px-4 py-2.5 text-sm">
+                    Skip / Leave Blank
+                  </button>
+                  <button type="button" onclick="goToCareerStep(3)" class="brutal-btn bg-[#00507a] text-white px-6 py-2.5 text-sm sm:text-base">
+                    Next →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3: Hobby (Optional) -->
+            <div id="cfStep3" class="hidden space-y-4">
+              <div class="space-y-1">
+                <span class="pill bg-white">Question 3 • Optional</span>
+                <label for="cfHobby" class="block text-xl sm:text-2xl font-black text-[#002438] pt-1">
+                  What is your hobby?
+                </label>
+                <p class="text-sm font-medium text-[#00669b]">Leave blank if you're unsure — press Find My Career Options to let the AI work.</p>
+              </div>
+              <input id="cfHobby" type="text" placeholder="e.g. Gaming, Sketching, Cricket (leave blank if unsure)"
+                class="brutal-input w-full px-4 py-3 text-base font-semibold" />
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button type="button" onclick="goToCareerStep(2)" class="brutal-btn bg-white px-5 py-2.5 text-sm">
+                  ← Back
+                </button>
+                <button type="submit" id="cfSubmitBtn" class="brutal-btn bg-[#00507a] text-white px-6 py-2.5 text-sm sm:text-base">
+                  Find My Career Options →
+                </button>
+              </div>
+            </div>
+
+            <!-- Mode Badge Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t-2 border-[#002438]/15">
+              <span id="cfModeBadge" class="pill bg-white">🤖 Gemini Creative Counselor Ready</span>
+              <span class="text-xs font-bold text-[#00669b]">Tip: Press Enter to continue</span>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Skeleton Loading State (shown while AI crafts roadmap) -->
+      <div id="cfLoadingSkeleton" class="hidden space-y-5" aria-busy="true" aria-live="polite">
+        <div class="text-center space-y-4">
+          <div class="flex justify-center">
+            <span class="pill bg-[#00507a] text-white skeleton-status-pulse px-4 py-1.5 text-xs sm:text-sm">
+              🤖 AI is crafting your personalized roadmap...
+            </span>
+          </div>
+          <div>
+            <div class="inline-block brutal bg-[#bae6f5] px-6 py-3">
+              <div class="skeleton-block h-5 w-48 sm:w-64 rounded-full"></div>
+            </div>
+            <div class="tree-root-stem"></div>
+            <div class="tree-branch-bar"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 pt-2">
+          <div class="career-node-card skeleton-card">
+            <div class="skeleton-block h-5 w-12 rounded-full"></div>
+            <div class="skeleton-block h-4 w-4/5"></div>
+            <div class="skeleton-block h-4 w-3/5"></div>
+          </div>
+          <div class="career-node-card skeleton-card">
+            <div class="skeleton-block h-5 w-12 rounded-full"></div>
+            <div class="skeleton-block h-4 w-4/5"></div>
+            <div class="skeleton-block h-4 w-3/5"></div>
+          </div>
+          <div class="career-node-card skeleton-card">
+            <div class="skeleton-block h-5 w-12 rounded-full"></div>
+            <div class="skeleton-block h-4 w-4/5"></div>
+            <div class="skeleton-block h-4 w-3/5"></div>
+          </div>
+          <div class="career-node-card skeleton-card">
+            <div class="skeleton-block h-5 w-12 rounded-full"></div>
+            <div class="skeleton-block h-4 w-4/5"></div>
+            <div class="skeleton-block h-4 w-3/5"></div>
+          </div>
+          <div class="career-node-card skeleton-card">
+            <div class="skeleton-block h-5 w-12 rounded-full"></div>
+            <div class="skeleton-block h-4 w-4/5"></div>
+            <div class="skeleton-block h-4 w-3/5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Tree / Grid Map -->
+      <div id="cfResultsWrap" class="hidden space-y-5">
+        <!-- Third Distinct Background Animation: Aurora Wave Orbs & Diagonal Light-Ray Shimmer -->
+        <div id="cfResultsBgDecor" aria-hidden="true" style="position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;" class="select-none">
+          <div class="cf-aurora-orb cf-aurora-orb-1"></div>
+          <div class="cf-aurora-orb cf-aurora-orb-2"></div>
+          <div class="cf-aurora-orb cf-aurora-orb-3"></div>
+          <div class="cf-aurora-ray"></div>
+        </div>
+
+        <!-- Fourth Background Layer: Gentle Corner Ripple Waves & Rising Soft Bubbles inside Results -->
+        <div id="cfResultsBubblesDecor" class="chat-bg-decor select-none" aria-hidden="true" style="position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;">
+          <!-- Bottom-left concentric ripple rings -->
+          <div class="chat-ripple-ring" style="width: 240px; height: 240px; bottom: -90px; left: -90px; animation-delay: 0s;"></div>
+          <div class="chat-ripple-ring alt" style="width: 240px; height: 240px; bottom: -90px; left: -90px; animation-delay: 3s;"></div>
+          <div class="chat-ripple-ring" style="width: 240px; height: 240px; bottom: -90px; left: -90px; animation-delay: 6s;"></div>
+          <!-- Top-right subtle concentric ripple rings -->
+          <div class="chat-ripple-ring alt" style="width: 200px; height: 200px; top: -80px; right: -80px; animation-delay: 1.5s;"></div>
+          <div class="chat-ripple-ring" style="width: 200px; height: 200px; top: -80px; right: -80px; animation-delay: 5.5s;"></div>
+          <!-- Softly rising bubbles -->
+          <span class="chat-bubble" style="left: 6%; width: 16px; height: 16px; --bubble-opacity: 0.22; --bubble-sway: 14px; animation-duration: 14s; animation-delay: -2s;"></span>
+          <span class="chat-bubble tone-blue hollow" style="left: 16%; width: 24px; height: 24px; --bubble-opacity: 0.18; --bubble-sway: -14px; animation-duration: 18s; animation-delay: -8s;"></span>
+          <span class="chat-bubble tone-deep" style="left: 29%; width: 12px; height: 12px; --bubble-opacity: 0.24; --bubble-sway: 10px; animation-duration: 13s; animation-delay: -5s;"></span>
+          <span class="chat-bubble" style="left: 43%; width: 20px; height: 20px; --bubble-opacity: 0.16; --bubble-sway: -12px; animation-duration: 17s; animation-delay: -11s;"></span>
+          <span class="chat-bubble tone-blue" style="left: 56%; width: 14px; height: 14px; --bubble-opacity: 0.25; --bubble-sway: 16px; animation-duration: 15s; animation-delay: -3s;"></span>
+          <span class="chat-bubble hollow" style="left: 68%; width: 26px; height: 26px; --bubble-opacity: 0.14; --bubble-sway: -14px; animation-duration: 20s; animation-delay: -14s;"></span>
+          <span class="chat-bubble tone-deep" style="left: 80%; width: 18px; height: 18px; --bubble-opacity: 0.20; --bubble-sway: 12px; animation-duration: 16s; animation-delay: -7s;"></span>
+          <span class="chat-bubble tone-blue hollow" style="left: 91%; width: 12px; height: 12px; --bubble-opacity: 0.26; --bubble-sway: -10px; animation-duration: 12s; animation-delay: -1s;"></span>
+        </div>
+
+        <div class="relative z-10 space-y-5">
+          <div class="text-center">
+            <div id="cfRootNode" class="inline-block brutal bg-[#00507a] text-white px-5 py-3 text-sm sm:text-base font-black">
+              Your Profile
+            </div>
+            <div class="tree-root-stem"></div>
+            <div class="tree-branch-bar"></div>
+          </div>
+
+          <div id="cfGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 pt-2">
+            <!-- Equal-size job-heading-only cards rendered dynamically -->
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+            <button type="button" id="cfLoadMoreBtn" onclick="loadMoreCareers()" class="brutal-btn bg-[#00507a] text-white px-5 py-2.5 text-sm">
+              + Explore More Unique Careers
+            </button>
+            <button type="button" onclick="openMentorPicker('career')" class="brutal-btn bg-[#5eead4] px-5 py-2.5 text-sm">
+              💬 Discuss These with MA sir
+            </button>
+            <button type="button" onclick="resetCareerFinder()" class="brutal-btn bg-white px-5 py-2.5 text-sm">
+              ↺ Start Over
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= OVERLAY 4: MENTOR PANEL ======================= -->
+  <div id="mentorPanelView" class="overlay-screen p-3 sm:p-6">
+    <!-- Fourth Distinct Background Animation: Gentle Corner Ripple Waves & Rising Soft Bubbles -->
+    <div id="mentorPanelBgDecor" class="chat-bg-decor select-none" aria-hidden="true">
+      <!-- Bottom-left concentric ripple rings -->
+      <div class="chat-ripple-ring" style="width: 260px; height: 260px; bottom: -100px; left: -100px; animation-delay: 0s;"></div>
+      <div class="chat-ripple-ring alt" style="width: 260px; height: 260px; bottom: -100px; left: -100px; animation-delay: 3s;"></div>
+      <div class="chat-ripple-ring" style="width: 260px; height: 260px; bottom: -100px; left: -100px; animation-delay: 6s;"></div>
+      <!-- Top-right subtle concentric ripple rings -->
+      <div class="chat-ripple-ring alt" style="width: 220px; height: 220px; top: -90px; right: -90px; animation-delay: 2s;"></div>
+      <div class="chat-ripple-ring" style="width: 220px; height: 220px; top: -90px; right: -90px; animation-delay: 6s;"></div>
+      <!-- Softly rising bubbles -->
+      <span class="chat-bubble tone-blue" style="left: 5%; width: 18px; height: 18px; --bubble-opacity: 0.20; --bubble-sway: 14px; animation-duration: 16s; animation-delay: -4s;"></span>
+      <span class="chat-bubble hollow" style="left: 14%; width: 24px; height: 24px; --bubble-opacity: 0.16; --bubble-sway: -16px; animation-duration: 19s; animation-delay: -11s;"></span>
+      <span class="chat-bubble tone-deep" style="left: 24%; width: 12px; height: 12px; --bubble-opacity: 0.25; --bubble-sway: 12px; animation-duration: 13s; animation-delay: -2s;"></span>
+      <span class="chat-bubble" style="left: 36%; width: 20px; height: 20px; --bubble-opacity: 0.18; --bubble-sway: -12px; animation-duration: 17s; animation-delay: -9s;"></span>
+      <span class="chat-bubble tone-blue hollow" style="left: 49%; width: 28px; height: 28px; --bubble-opacity: 0.13; --bubble-sway: 18px; animation-duration: 21s; animation-delay: -15s;"></span>
+      <span class="chat-bubble tone-deep" style="left: 61%; width: 14px; height: 14px; --bubble-opacity: 0.24; --bubble-sway: -10px; animation-duration: 14s; animation-delay: -6s;"></span>
+      <span class="chat-bubble" style="left: 72%; width: 22px; height: 22px; --bubble-opacity: 0.18; --bubble-sway: 15px; animation-duration: 18s; animation-delay: -12s;"></span>
+      <span class="chat-bubble tone-blue" style="left: 83%; width: 16px; height: 16px; --bubble-opacity: 0.22; --bubble-sway: -14px; animation-duration: 15s; animation-delay: -3s;"></span>
+      <span class="chat-bubble hollow" style="left: 92%; width: 20px; height: 20px; --bubble-opacity: 0.16; --bubble-sway: -12px; animation-duration: 20s; animation-delay: -8s;"></span>
+    </div>
+
+    <div class="relative z-10 max-w-6xl w-full mx-auto flex-1 flex flex-col gap-4 shrink-0">
+      <!-- Top Header -->
+      <div class="brutal bg-[#00507a] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="panelMentorTitle" class="font-black text-xl">Mentor Panel</h2>
+          <p class="text-xs font-bold text-[#e6f4f9]">Live student queue synced in real time</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="panelOnlineToggle" onclick="toggleMentorOnline()" class="brutal-btn bg-[#5eead4] px-3.5 py-1.5 text-xs">
+            🟢 Online
+          </button>
+          <button type="button" onclick="logoutMentorPanel()" class="brutal-btn bg-white px-3.5 py-1.5 text-xs">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Queue + Active Chat -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <!-- Left Queue -->
+        <aside class="lg:col-span-4 brutal bg-white p-4 space-y-3 max-h-[70vh] overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-sm uppercase">Student Queue</h3>
+            <span id="queueCount" class="pill bg-[#bae6f5]">0</span>
+          </div>
+          <div id="panelQueueList" class="space-y-2.5">
+            <p class="text-xs font-semibold text-[#00669b]/75">No students waiting yet.</p>
+          </div>
+        </aside>
+
+        <!-- Right Chat Window -->
+        <section class="lg:col-span-8 brutal bg-white p-4 flex flex-col gap-3 min-h-[420px]">
+          <div id="panelStudentHeader" class="brutal-sm bg-[#f0f7fa] p-3 text-xs font-bold text-[#00669b]">
+            Select a student from the queue to view their details &amp; chat.
+          </div>
+
+          <div id="panelMessages" class="flex-1 overflow-y-auto space-y-2.5 p-2 bg-[#f0f7fa] rounded-xl border-2 border-[#002438] min-h-[240px] max-h-[48vh]"></div>
+
+          <!-- Quick Replies -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="mentorSendQuickReply('Hi! I am here for you. Tell me everything freely.')" class="brutal-btn bg-[#5eead4] px-2.5 py-1 text-[11px]">👋 Warm Welcome</button>
+            <button type="button" onclick="mentorSendQuickReply('Take a deep breath. You are not alone—let us break this down step by step.')" class="brutal-btn bg-[#e6f4f9] px-2.5 py-1 text-[11px]">💛 Calm Support</button>
+            <button type="button" onclick="mentorSendQuickReply('Which subject or skill excites you the most right now?')" class="brutal-btn bg-[#bae6f5] px-2.5 py-1 text-[11px]">🎯 Career Prompt</button>
+          </div>
+
+          <form id="panelChatForm" class="flex gap-2">
+            <input id="panelChatInput" type="text" placeholder="Reply to student..." autocomplete="off"
+              class="brutal-input flex-1 px-3.5 py-2.5 text-sm font-medium" />
+            <button type="submit" class="brutal-btn bg-[#00507a] text-white px-5 py-2.5 text-sm">Send →</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: STUDENT DETAILS ======================= -->
+  <div id="studentDetailsModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black">Quick Details Before Chat</h3>
+        <button type="button" onclick="closeModal('studentDetailsModal')" class="font-black text-lg">✕</button>
+      </div>
+      <p id="sdMentorSubtitle" class="text-xs font-bold text-[#00669b]">You're connecting with your mentor.</p>
+      <form id="studentDetailsForm" class="space-y-3">
+        <input id="sdName" type="text" placeholder="Your Name" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        <div class="grid grid-cols-2 gap-3">
+          <input id="sdAge" type="number" min="10" max="25" placeholder="Age" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+          <input id="sdClass" type="text" placeholder="Class (e.g. 11th)" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        </div>
+        <select id="sdGender" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required>
+          <option value="">Select Gender</option>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+          <option value="Other / Prefer not to say">Other / Prefer not to say</option>
+        </select>
+        <input id="sdTopic" type="text" placeholder="What would you like to talk about?" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        <button type="submit" class="w-full brutal-btn bg-[#00507a] text-white py-3 text-sm">Enter Live Chat →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: MENTOR LOGIN ======================= -->
+  <div id="mentorLoginModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black">🔐 Mentor Login</h3>
+        <button type="button" onclick="closeModal('mentorLoginModal')" class="font-black text-lg">✕</button>
+      </div>
+      <form id="mentorLoginForm" class="space-y-3">
+        <select id="mlMentorSelect" class="brutal-input w-full px-3.5 py-2.5 text-sm font-bold" required>
+          <option value="mh">MA sir (Lead Career Mentor)</option>
+          <option value="sakhsi">Sakhsi Mam (Emotional Support)</option>
+        </select>
+        <input id="mlPasscode" type="password" placeholder="Enter your passcode" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        <p id="mlError" class="text-xs font-extrabold text-[#e11d48] hidden">Invalid passcode. Please try again.</p>
+        <button type="submit" class="w-full brutal-btn bg-[#00507a] text-white py-2.5 text-sm">Unlock Panel →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: CAREER NODE DETAILS ======================= -->
+  <div id="careerDetailModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="cdmBadge" class="pill bg-[#00507a] text-white">Path #1</span>
+          <h3 id="cdmTitle" class="text-2xl font-black mt-2 leading-tight text-[#002438]">Career Title</h3>
+        </div>
+        <button type="button" onclick="closeModal('careerDetailModal')" class="brutal-btn bg-white px-3 py-1 text-sm">✕</button>
+      </div>
+
+      <div class="brutal-sm bg-[#e6f4f9] p-4 space-y-1.5">
+        <h4 class="text-xs font-black uppercase tracking-wide text-[#00669b]">Why It Fits You</h4>
+        <p id="cdmFit" class="text-sm font-medium leading-relaxed text-[#002438]"></p>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-black uppercase tracking-wide text-[#00669b]">Key Skills to Build</h4>
+        <div id="cdmSkills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="brutal-sm bg-[#bae6f5]/65 p-4 space-y-1.5">
+        <h4 class="text-xs font-black uppercase tracking-wide text-[#00669b]">Next Steps &amp; Exams (India)</h4>
+        <p id="cdmSteps" class="text-sm font-medium leading-relaxed text-[#002438]"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#002438]">
+        <div class="flex gap-2">
+          <button type="button" onclick="navigateCareerDetail(-1)" class="brutal-btn bg-white px-3.5 py-2 text-xs">← Prev</button>
+          <button type="button" onclick="navigateCareerDetail(1)" class="brutal-btn bg-white px-3.5 py-2 text-xs">Next →</button>
+        </div>
+        <button type="button" onclick="closeModal('careerDetailModal'); openMentorPicker('career');" class="brutal-btn bg-[#00507a] text-white px-4 py-2 text-xs">
+          Ask MA sir →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: UPDATING NOW ======================= -->
+  <div id="updatingModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-sm p-6 text-center space-y-4">
+      <div class="text-4xl">🛠️</div>
+      <h3 id="updatingTitle" class="text-xl font-black">Updating Now</h3>
+      <p class="text-sm font-medium text-[#002438]/80">This feature is being upgraded for a smoother student experience. Please use <strong>Live Chat</strong> right now!</p>
+      <div class="flex justify-center gap-2">
+        <button type="button" onclick="closeModal('updatingModal')" class="brutal-btn bg-white px-4 py-2 text-sm">Close</button>
+        <button type="button" onclick="closeModal('updatingModal'); openMentorPicker();" class="brutal-btn bg-[#00507a] text-white px-4 py-2 text-sm">Open Live Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: CLOUD STATUS ======================= -->
+  <div id="cloudStatusModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black">☁️ Cloud Status</h3>
+        <button type="button" onclick="closeModal('cloudStatusModal')" class="font-black text-lg">✕</button>
+      </div>
+      <div id="cloudStatusDetails" class="brutal-sm bg-[#e6f4f9] p-4 text-sm font-bold space-y-1">
+        Checking connection...
+      </div>
+      <p class="text-xs font-medium text-[#00669b]">
+        When Firestore is connected, messages sync live across different phones and laptops. If offline, GuideMe automatically falls back to local browser sync.
+      </p>
+      <button type="button" onclick="closeModal('cloudStatusModal')" class="w-full brutal-btn bg-[#00507a] text-white py-2 text-sm">Got It</button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: STUDENT DETAILS ======================= -->
+  <div id="studentDetailsModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black">Quick Details Before Chat</h3>
+        <button type="button" onclick="closeModal('studentDetailsModal')" class="font-black text-lg">✕</button>
+      </div>
+      <p id="sdMentorSubtitle" class="text-xs font-bold text-[#00527a]">You're connecting with your mentor.</p>
+      <form id="studentDetailsForm" class="space-y-3">
+        <input id="sdName" type="text" placeholder="Your Name" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        <div class="grid grid-cols-2 gap-3">
+          <input id="sdAge" type="number" min="10" max="25" placeholder="Age" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+          <input id="sdClass" type="text" placeholder="Class (e.g. 11th)" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        </div>
+        <select id="sdGender" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required>
+          <option value="">Select Gender</option>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+          <option value="Other / Prefer not to say">Other / Prefer not to say</option>
+        </select>
+        <input id="sdTopic" type="text" placeholder="What would you like to talk about?" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        <button type="submit" class="w-full brutal-btn bg-[#003957] text-white py-3 text-sm">Enter Live Chat →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: MENTOR LOGIN ======================= -->
+  <div id="mentorLoginModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black">🔐 Mentor Login</h3>
+        <button type="button" onclick="closeModal('mentorLoginModal')" class="font-black text-lg">✕</button>
+      </div>
+      <form id="mentorLoginForm" class="space-y-3">
+        <select id="mlMentorSelect" class="brutal-input w-full px-3.5 py-2.5 text-sm font-bold" required>
+          <option value="mh">MA sir (Lead Career Mentor)</option>
+          <option value="sakhsi">Sakhsi Mam (Emotional Support)</option>
+        </select>
+        <input id="mlPasscode" type="password" placeholder="Enter your passcode" class="brutal-input w-full px-3.5 py-2.5 text-sm font-semibold" required />
+        <p id="mlError" class="text-xs font-extrabold text-[#e11d48] hidden">Invalid passcode. Please try again.</p>
+        <button type="submit" class="w-full brutal-btn bg-[#003957] text-white py-2.5 text-sm">Unlock Panel →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: CAREER NODE DETAILS ======================= -->
+  <div id="careerDetailModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="cdmBadge" class="pill bg-[#003957] text-white">Path #1</span>
+          <h3 id="cdmTitle" class="text-2xl font-black mt-2 leading-tight text-[#002438]">Career Title</h3>
+        </div>
+        <button type="button" onclick="closeModal('careerDetailModal')" class="brutal-btn bg-white px-3 py-1 text-sm">✕</button>
+      </div>
+
+      <div class="brutal-sm bg-[#e6f4f9] p-4 space-y-1.5">
+        <h4 class="text-xs font-black uppercase tracking-wide text-[#00527a]">Why It Fits You</h4>
+        <p id="cdmFit" class="text-sm font-medium leading-relaxed text-[#002438]"></p>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-black uppercase tracking-wide text-[#00527a]">Key Skills to Build</h4>
+        <div id="cdmSkills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="brutal-sm bg-[#bae6f5]/65 p-4 space-y-1.5">
+        <h4 class="text-xs font-black uppercase tracking-wide text-[#00527a]">Next Steps &amp; Exams (India)</h4>
+        <p id="cdmSteps" class="text-sm font-medium leading-relaxed text-[#002438]"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#002438]">
+        <div class="flex gap-2">
+          <button type="button" onclick="navigateCareerDetail(-1)" class="brutal-btn bg-white px-3.5 py-2 text-xs">← Prev</button>
+          <button type="button" onclick="navigateCareerDetail(1)" class="brutal-btn bg-white px-3.5 py-2 text-xs">Next →</button>
+        </div>
+        <button type="button" onclick="closeModal('careerDetailModal'); openMentorPicker('career');" class="brutal-btn bg-[#003957] text-white px-4 py-2 text-xs">
+          Ask MA sir →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: UPDATING NOW ======================= -->
+  <div id="updatingModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-sm p-6 text-center space-y-4">
+      <div class="text-4xl">🛠️</div>
+      <h3 id="updatingTitle" class="text-xl font-black">Updating Now</h3>
+      <p class="text-sm font-medium text-[#002438]/80">This feature is being upgraded for a smoother student experience. Please use <strong>Live Chat</strong> right now!</p>
+      <div class="flex justify-center gap-2">
+        <button type="button" onclick="closeModal('updatingModal')" class="brutal-btn bg-white px-4 py-2 text-sm">Close</button>
+        <button type="button" onclick="closeModal('updatingModal'); openMentorPicker();" class="brutal-btn bg-[#003957] text-white px-4 py-2 text-sm">Open Live Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: CLOUD STATUS ======================= -->
+  <div id="cloudStatusModal" class="modal-backdrop">
+    <div class="brutal bg-[#f0f7fa] w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black">☁️ Cloud Status</h3>
+        <button type="button" onclick="closeModal('cloudStatusModal')" class="font-black text-lg">✕</button>
+      </div>
+      <div id="cloudStatusDetails" class="brutal-sm bg-[#e6f4f9] p-4 text-sm font-bold space-y-1">
+        Checking connection...
+      </div>
+      <p class="text-xs font-medium text-[#00527a]">
+        When Firestore is connected, messages sync live across different phones and laptops. If offline, GuideMe automatically falls back to local browser sync.
+      </p>
+      <button type="button" onclick="closeModal('cloudStatusModal')" class="w-full brutal-btn bg-[#003957] text-white py-2 text-sm">Got It</button>
+    </div>
+  </div>
+
+  <!-- ======================= JAVASCRIPT + FIREBASE ======================= -->
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      projectId: "guideme-8709d"
+    };
+
+    window.gmCloud = { enabled: false, mode: "Local Fallback Active (Cross-Tab Sync)" };
+
+    try {
+      const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      window.gmDb = db;
+      window.gmFs = { collection, doc, setDoc, onSnapshot, addDoc, serverTimestamp };
+      window.gmCloud = { enabled: true, mode: "🟢 Connected to Firebase Firestore (guideme-8709d)" };
+      setTimeout(() => {
+        if (typeof window.initFirestoreSync === 'function') window.initFirestoreSync();
+      }, 0);
+    } catch (e) {
+      window.gmCloud = { enabled: false, mode: "🟡 Local Fallback Active" };
+    }
+
+    const btn = document.getElementById('cloudStatusBtn');
+    if (btn) btn.textContent = window.gmCloud.enabled ? '🟢 Cloud Live' : '🟡 Local Mode';
+    const summary = document.getElementById('heroOnlineSummary');
+    if (summary) summary.textContent = window.gmCloud.enabled ? 'Live Cloud Active' : 'Local Fallback Active';
+  </script>
+
+  <script>
+    // ======================= APP STATE =======================
+    const MENTORS = [
+      {
+        id: 'mh',
+        name: 'MA sir',
+        role: 'Lead Career Mentor • Roadmaps & Streams',
+        pillar: 'career',
+        avatar: '👨‍🏫',
+        color: '#bae6f5',
+        passcode: 'Batman@786',
+        bio: 'Guides students on streams after 10th & 12th, creative careers, entrance exams, and building confidence.',
+        online: true
+      },
+      {
+        id: 'sakhsi',
+        name: 'Sakhsi Mam',
+        role: 'Wellness & Extra Support Mentor',
+        pillar: 'emotional',
+        avatar: '👩‍🏫',
+        color: '#e6f4f9',
+        passcode: 'Barbie@786',
+        bio: 'Warm, patient listener helping students handle exam anxiety, overthinking, and personal stress.',
+        online: true
+      }
+    ];
+
+    // Local Fallback DB for AI Career Path Finder
+    const CAREER_DB = [
+      {
+        title: "Game Narrative Designer",
+        fit: "Combines storytelling, psychology, and interactive worlds. Every day you craft dialogue, character arcs, and player choices that make games unforgettable.",
+        skills: ["Storyboarding", "Branching Dialogue", "Twine / Ink", "Worldbuilding"],
+        steps: "Class 11–12 (Any Stream) → Build 2 playable story games in Twine → Design/Media degree (NID, Srishti, MIT-ID) or Game Writing portfolio → Freelance indie studio gigs."
+      },
+      {
+        title: "UX & Product Designer",
+        fit: "Blends creativity with solving real human problems. You design apps, icons, and smooth experiences used by millions of people every day.",
+        skills: ["Figma", "User Research", "Wireframing", "Visual Storytelling"],
+        steps: "Class 11–12 (Any Stream) → Prepare for UCEED / NID DAT → B.Des in Interaction or Product Design → Build 3 case studies on Behance/Notion."
+      },
+      {
+        title: "Foley & Sound Artist",
+        fit: "Brings movies, animations, and games to life by inventing creative sound effects—from footsteps in snow to futuristic laser blasts.",
+        skills: ["Sound Design", "Audio Recording", "FL Studio / Logic", "Timing & Rhythm"],
+        steps: "Class 11–12 (Any Stream) → Sound Design diploma (FTII, SRFTI, or SAE) → Record daily ambient sound packs → Assist indie film & YouTube creators."
+      },
+      {
+        title: "Architectural Visualizer",
+        fit: "Turns flat blueprints into breathtaking 3D worlds, lighting moods, and cinematic walkthroughs before a single brick is laid.",
+        skills: ["Blender", "Unreal Engine", "Lighting & Color", "Spatial Composition"],
+        steps: "Class 11–12 (PCM or Any Stream for Design) → Learn Blender/Unreal online → B.Arch / B.Des (NATA / UCEED) → Freelance for interior & film studios."
+      },
+      {
+        title: "Board Game Architect",
+        fit: "Perfect for playful thinkers who love rules, strategy, and art. You invent tabletop games, card mechanics, and visual themes people play with friends.",
+        skills: ["Game Mechanics", "Prototyping", "Graphic Layout", "Playtesting"],
+        steps: "Class 11–12 (Any Stream) → Create paper prototypes & playtest with classmates → NID / Industrial Design or Indie publishing → Launch on Kickstarter / local cafes."
+      },
+      {
+        title: "Culinary Stylist",
+        fit: "Turns food into visual art for films, commercials, cookbooks, and social media by combining color, texture, and photography.",
+        skills: ["Food Styling", "Photography", "Color Theory", "Prop Curation"],
+        steps: "Class 11–12 (Any Stream) → Culinary Arts / Visual Communication diploma → Practice styling dishes at home → Pitch local cafes & food brands."
+      },
+      {
+        title: "Sports Documentary Director",
+        fit: "Captures the raw emotion, grit, and untold stories of athletes and local sports communities through cinema.",
+        skills: ["Visual Storytelling", "Camera Framing", "Video Editing", "Interviewing"],
+        steps: "Class 11–12 (Any Stream) → Shoot 3 short athlete stories on your phone → FTII / Mass Comm degree → Freelance for sports channels & creators."
+      },
+      {
+        title: "Theme Park Imagineer",
+        fit: "Designs immersive rides, fantasy worlds, lighting, and storytelling zones for amusement parks, museums, and live exhibitions.",
+        skills: ["Spatial Design", "3D Modeling", "Storytelling", "Exhibition Lighting"],
+        steps: "Class 11–12 (PCM/Design) → UCEED / NID Exhibition Design → Build scale models & 3D concepts → Intern with event & museum design studios."
+      }
+    ];
+
+    const state = {
+      selectedMentorId: null,
+      activeSessionId: null,
+      panelMentorId: null,
+      panelSelectedSessionId: null,
+      sessions: JSON.parse(localStorage.getItem('gm_sessions') || '{}'),
+      careers: [],
+      selectedCareerIndex: -1,
+      lastCareerQuery: null,
+      careerStep: 1
+    };
+
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('guideme_sync') : null;
+    if (bc) {
+      bc.onmessage = () => {
+        state.sessions = JSON.parse(localStorage.getItem('gm_sessions') || '{}');
+        renderStudentMessages();
+        renderMentorQueue();
+        renderMentorMessages();
+      };
+    }
+
+    function saveSessions() {
+      localStorage.setItem('gm_sessions', JSON.stringify(state.sessions));
+      if (bc) bc.postMessage({ type: 'update' });
+    }
+
+    async function syncSessionToCloud(sessionId) {
+      if (!window.gmCloud?.enabled || !window.gmDb || !window.gmFs) return;
+      const session = state.sessions[sessionId];
+      if (!session) return;
+      try {
+        const ref = window.gmFs.doc(window.gmDb, 'guideme_sessions', sessionId);
+        await window.gmFs.setDoc(ref, session, { merge: true });
+      } catch (err) {
+        console.warn('Firestore write failed, staying on local fallback:', err);
+      }
+    }
+
+    let unsubscribeSessions = null;
+    window.initFirestoreSync = function () {
+      if (!window.gmCloud?.enabled || !window.gmDb || !window.gmFs || unsubscribeSessions) return;
+      try {
+        const colRef = window.gmFs.collection(window.gmDb, 'guideme_sessions');
+        unsubscribeSessions = window.gmFs.onSnapshot(
+          colRef,
+          (snapshot) => {
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data && data.id) {
+                state.sessions[data.id] = data;
+              }
+            });
+            localStorage.setItem('gm_sessions', JSON.stringify(state.sessions));
+            renderStudentMessages();
+            renderMentorQueue();
+            renderMentorMessages();
+          },
+          (error) => {
+            console.warn('Firestore snapshot error:', error);
+            window.gmCloud = { enabled: false, mode: '🟡 Local Fallback Active (Check Firestore Rules)' };
+            const btn = document.getElementById('cloudStatusBtn');
+            if (btn) btn.textContent = '🟡 Local Mode';
+          }
+        );
+      } catch (err) {
+        console.warn('Firestore listener setup failed:', err);
+      }
+    };
+    if (window.gmCloud?.enabled) window.initFirestoreSync();
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
+      }
+    });
+
+    // ======================= RENDER MENTORS =======================
+    function renderMentors() {
+      const grid = document.getElementById('mentorsGrid');
+      const picker = document.getElementById('mentorPickerCards');
+      const cardHtml = (m) => `
+        <div class="brutal p-6 space-y-4" style="background:${m.color}">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-white border-[2.5px] border-[#002438] shadow-[3px_3px_0_#002438] flex items-center justify-center text-3xl">${m.avatar}</div>
+              <div>
+                <h3 class="text-xl font-black text-[#002438]">${m.name}</h3>
+                <p class="text-xs font-extrabold uppercase text-[#00669b]">${m.role}</p>
+              </div>
+            </div>
+            <span class="pill bg-white">${m.online ? '🟢 Online' : '⚪ Offline'}</span>
+          </div>
+          <p class="text-sm font-medium text-[#002438]/90 leading-relaxed">${m.bio}</p>
+          <button type="button" onclick="selectMentorForChat('${m.id}')" class="w-full brutal-btn bg-[#00507a] text-white py-3 text-sm">
+            Chat with ${m.name} →
+          </button>
+        </div>
+      `;
+      if (grid) grid.innerHTML = MENTORS.map(cardHtml).join('');
+      if (picker) picker.innerHTML = MENTORS.map(cardHtml).join('');
+    }
+
+    function openMentorPicker(pillar) {
+      closeAllOverlays();
+      renderMentors();
+      document.getElementById('mentorPickerView').classList.add('active');
+      if (pillar) {
+        const m = MENTORS.find(x => x.pillar === pillar);
+        if (m) selectMentorForChat(m.id);
+      }
+    }
+
+    function selectMentorForChat(mentorId) {
+      state.selectedMentorId = mentorId;
+      const m = MENTORS.find(x => x.id === mentorId);
+      const sub = document.getElementById('sdMentorSubtitle');
+      if (sub && m) sub.textContent = `You're connecting with ${m.name} (${m.role}).`;
+      openModal('studentDetailsModal');
+    }
+
+    // ======================= STUDENT DETAILS -> LIVE CHAT =======================
+    const studentDetailsFormEl = document.getElementById('studentDetailsForm');
+    if (studentDetailsFormEl) {
+      studentDetailsFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const mentor = MENTORS.find(m => m.id === state.selectedMentorId) || MENTORS[0];
+        const sessionId = 's_' + Date.now();
+        const student = {
+          name: document.getElementById('sdName').value.trim(),
+          age: document.getElementById('sdAge').value.trim(),
+          studentClass: document.getElementById('sdClass').value.trim(),
+          gender: document.getElementById('sdGender').value,
+          topic: document.getElementById('sdTopic').value.trim()
+        };
+
+        state.sessions[sessionId] = {
+          id: sessionId,
+          mentorId: mentor.id,
+          mentorJoined: false,
+          student,
+          createdAt: Date.now(),
+          messages: [
+            {
+              sender: 'system',
+              text: `Hi ${student.name}! Your request has been sent to ${mentor.name}. Please wait a moment while your mentor joins.`,
+              ts: Date.now()
+            }
+          ]
+        };
+        state.activeSessionId = sessionId;
+        saveSessions();
+        syncSessionToCloud(sessionId);
+
+        closeModal('studentDetailsModal');
+        closeAllOverlays();
+        document.getElementById('sessionMentorAvatar').textContent = mentor.avatar;
+        document.getElementById('sessionMentorName').textContent = mentor.name;
+        document.getElementById('sessionStatusText').textContent = mentor.online ? '🟢 Online — Wait until your mentor reaches here.' : '⚪ Currently Offline';
+        document.getElementById('sessionView').classList.add('active');
+        renderStudentMessages();
+      });
+    }
+
+    function leaveStudentSession() {
+      state.activeSessionId = null;
+      closeAllOverlays();
+    }
+
+    function renderStudentMessages() {
+      const box = document.getElementById('sessionMessages');
+      if (!box || !state.activeSessionId) return;
+      const session = state.sessions[state.activeSessionId];
+      if (!session) return;
+
+      const statusEl = document.getElementById('sessionStatusText');
+      if (statusEl) {
+        const mentor = MENTORS.find(m => m.id === session.mentorId);
+        const hasMentorMessage = Array.isArray(session.messages) && session.messages.some(m => m.sender === 'mentor');
+        if (session.mentorJoined || hasMentorMessage) {
+          statusEl.textContent = `🟢 ${mentor ? mentor.name : 'Your mentor'} has joined the chat!`;
+        } else {
+          statusEl.textContent = mentor && mentor.online
+            ? '🟢 Online — Wait until your mentor reaches here.'
+            : '⚪ Currently Offline';
+        }
+      }
+
+      box.innerHTML = session.messages.map(msg => {
+        if (msg.sender === 'system') {
+          return `<div class="text-center text-xs font-bold bg-[#e6f4f9] text-[#002438] border-2 border-[#002438] rounded-xl px-3 py-2">${escapeHtml(msg.text)}</div>`;
+        }
+        const isMe = msg.sender === 'student';
+        return `
+          <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[80%] px-4 py-2.5 rounded-2xl border-2 border-[#002438] text-sm font-semibold text-[#002438] ${isMe ? 'bg-[#5eead4]' : 'bg-[#bae6f5]'}">
+              ${escapeHtml(msg.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    const sessionChatFormEl = document.getElementById('sessionChatForm');
+    if (sessionChatFormEl) {
+      sessionChatFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('sessionChatInput');
+        const text = input.value.trim();
+        if (!text || !state.activeSessionId) return;
+        const session = state.sessions[state.activeSessionId];
+        if (!session) return;
+        session.messages.push({ sender: 'student', text, ts: Date.now() });
+        input.value = '';
+        saveSessions();
+        syncSessionToCloud(state.activeSessionId);
+        renderStudentMessages();
+      });
+    }
+
+    // ======================= MENTOR LOGIN & PANEL =======================
+    function openMentorLogin() {
+      const err = document.getElementById('mlError');
+      if (err) err.classList.add('hidden');
+      const pass = document.getElementById('mlPasscode');
+      if (pass) pass.value = '';
+      openModal('mentorLoginModal');
+    }
+
+    const mentorLoginFormEl = document.getElementById('mentorLoginForm');
+    if (mentorLoginFormEl) {
+      mentorLoginFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const mentorId = document.getElementById('mlMentorSelect').value;
+        const pass = document.getElementById('mlPasscode').value.trim();
+        const mentor = MENTORS.find(m => m.id === mentorId);
+        const err = document.getElementById('mlError');
+
+        if (!mentor || pass !== mentor.passcode) {
+          if (err) err.classList.remove('hidden');
+          return;
+        }
+        document.getElementById('mlPasscode').value = '';
+        state.panelMentorId = mentor.id;
+        closeModal('mentorLoginModal');
+        closeAllOverlays();
+        document.getElementById('panelMentorTitle').textContent = `${mentor.avatar} ${mentor.name} — Mentor Panel`;
+        updatePanelOnlineBtn();
+        document.getElementById('mentorPanelView').classList.add('active');
+        renderMentorQueue();
+      });
+    }
+
+    function logoutMentorPanel() {
+      state.panelMentorId = null;
+      state.panelSelectedSessionId = null;
+      closeAllOverlays();
+    }
+
+    function toggleMentorOnline() {
+      const m = MENTORS.find(x => x.id === state.panelMentorId);
+      if (!m) return;
+      m.online = !m.online;
+      updatePanelOnlineBtn();
+      renderMentors();
+    }
+
+    function updatePanelOnlineBtn() {
+      const btn = document.getElementById('panelOnlineToggle');
+      const m = MENTORS.find(x => x.id === state.panelMentorId);
+      if (!btn || !m) return;
+      btn.textContent = m.online ? '🟢 Online' : '⚪ Offline';
+      btn.style.background = m.online ? '#5eead4' : '#e6f4f9';
+    }
+
+    function renderMentorQueue() {
+      const list = document.getElementById('panelQueueList');
+      const count = document.getElementById('queueCount');
+      if (!list || !state.panelMentorId) return;
+      const items = Object.values(state.sessions)
+        .filter(s => s.mentorId === state.panelMentorId)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      if (count) count.textContent = String(items.length);
+      if (!items.length) {
+        list.innerHTML = `<p class="text-xs font-semibold text-neutral-500">No students waiting yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = items.map(s => `
+        <button type="button" onclick="selectPanelStudent('${s.id}')"
+          class="w-full text-left brutal-sm p-3 ${state.panelSelectedSessionId === s.id ? 'bg-[#bae6f5]' : 'bg-[#f0f7fa]'}">
+          <div class="font-black text-sm text-[#002438]">${escapeHtml(s.student.name)} (${escapeHtml(s.student.studentClass)})</div>
+          <div class="text-xs font-semibold text-[#00669b] truncate">${escapeHtml(s.student.topic)}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectPanelStudent(sessionId) {
+      state.panelSelectedSessionId = sessionId;
+      const s = state.sessions[sessionId];
+      if (s && !s.mentorJoined) {
+        s.mentorJoined = true;
+        saveSessions();
+        syncSessionToCloud(sessionId);
+      }
+      const header = document.getElementById('panelStudentHeader');
+      if (header && s) {
+        header.innerHTML = `
+          <span class="font-black text-sm text-[#111]">${escapeHtml(s.student.name)}</span>
+          • Age ${escapeHtml(s.student.age)} • Class ${escapeHtml(s.student.studentClass)} • ${escapeHtml(s.student.gender)}
+          <div class="mt-0.5 text-neutral-800">Topic: <strong>${escapeHtml(s.student.topic)}</strong></div>
+        `;
+      }
+      renderMentorQueue();
+      renderMentorMessages();
+    }
+
+    function renderMentorMessages() {
+      const box = document.getElementById('panelMessages');
+      if (!box) return;
+      const s = state.sessions[state.panelSelectedSessionId];
+      if (!s) {
+        box.innerHTML = `<p class="text-xs font-semibold text-neutral-500 p-2">Select a student from the queue to start replying.</p>`;
+        return;
+      }
+      box.innerHTML = s.messages.map(msg => {
+        if (msg.sender === 'system') return '';
+        const isMentor = msg.sender === 'mentor';
+        return `
+          <div class="flex ${isMentor ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[80%] px-3.5 py-2 rounded-2xl border-2 border-[#002438] text-sm font-semibold text-[#002438] ${isMentor ? 'bg-[#bae6f5]' : 'bg-white'}">
+              ${escapeHtml(msg.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function mentorSendQuickReply(text) {
+      const input = document.getElementById('panelChatInput');
+      if (!input) return;
+      input.value = text;
+      input.focus();
+    }
+
+    const panelChatFormEl = document.getElementById('panelChatForm');
+    if (panelChatFormEl) {
+      panelChatFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('panelChatInput');
+        const text = input.value.trim();
+        if (!text || !state.panelSelectedSessionId) return;
+        const s = state.sessions[state.panelSelectedSessionId];
+        if (!s) return;
+        s.mentorJoined = true;
+        s.messages.push({ sender: 'mentor', text, ts: Date.now() });
+        input.value = '';
+        saveSessions();
+        syncSessionToCloud(state.panelSelectedSessionId);
+        renderMentorMessages();
+        renderStudentMessages();
+      });
+    }
+
+    // ======================= AI CAREER PATH FINDER (3-STEP WIZARD) =======================
+    function openCareerFinder() {
+      closeAllOverlays();
+      const view = document.getElementById('careerFinderView');
+      if (view) {
+        view.classList.add('active');
+        view.scrollTop = 0;
+      }
+      const form = document.getElementById('careerFinderForm');
+      const results = document.getElementById('cfResultsWrap');
+      const findAnother = document.getElementById('cfFindAnotherBtn');
+      if (form && results && results.classList.contains('hidden')) {
+        form.classList.remove('hidden');
+        if (findAnother) findAnother.classList.add('hidden');
+        goToCareerStep(state.careerStep || 1);
+      }
+    }
+
+    function goToCareerStep(step) {
+      const target = Math.max(1, Math.min(3, step));
+      state.careerStep = target;
+
+      [1, 2, 3].forEach((n) => {
+        const panel = document.getElementById(`cfStep${n}`);
+        const dot = document.getElementById(`cfDot${n}`);
+        if (panel) panel.classList.toggle('hidden', n !== target);
+        if (dot) {
+          dot.classList.toggle('active', n === target);
+          dot.classList.toggle('done', n < target);
+        }
+      });
+
+      const label = document.getElementById('cfStepLabel');
+      if (label) label.textContent = `Step ${target} of 3`;
+
+      const fill = document.getElementById('cfProgressFill');
+      if (fill) fill.style.width = `${(target / 3) * 100}%`;
+
+      if (target === 2) {
+        const el = document.getElementById('cfPassion');
+        if (el) setTimeout(() => el.focus(), 50);
+      } else if (target === 3) {
+        const el = document.getElementById('cfHobby');
+        if (el) setTimeout(() => el.focus(), 50);
+      }
+    }
+
+    function skipCareerStep(step) {
+      if (step === 2) {
+        const el = document.getElementById('cfPassion');
+        if (el) el.value = '';
+        goToCareerStep(3);
+      }
+    }
+
+    function resetCareerFinder() {
+      const form = document.getElementById('careerFinderForm');
+      const results = document.getElementById('cfResultsWrap');
+      const skeleton = document.getElementById('cfLoadingSkeleton');
+      const findAnother = document.getElementById('cfFindAnotherBtn');
+      const view = document.getElementById('careerFinderView');
+
+      if (skeleton) skeleton.classList.add('hidden');
+      if (results) results.classList.add('hidden');
+      if (findAnother) findAnother.classList.add('hidden');
+      if (form) form.classList.remove('hidden');
+
+      state.selectedCareerIndex = -1;
+      goToCareerStep(1);
+      if (view) view.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Enter key navigation for Step 1 & Step 2
+    const cfStreamEl = document.getElementById('cfStream');
+    if (cfStreamEl) {
+      cfStreamEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          goToCareerStep(2);
+        }
+      });
+    }
+    const cfPassionEl = document.getElementById('cfPassion');
+    if (cfPassionEl) {
+      cfPassionEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          goToCareerStep(3);
+        }
+      });
+    }
+
+    function normalizeCareer(item, stream, passion, hobby) {
+      const pText = passion || 'Open to explore';
+      const hText = hobby || 'Not specified';
+      return {
+        title: (item.title || 'Creative Path').trim(),
+        fit: (item.fit && item.fit.trim().length > 10)
+          ? item.fit.trim()
+          : `Combining ${stream} with your interests (${pText} / ${hText}) gives you a rare creative perspective in this field.`,
+        skills: Array.isArray(item.skills) && item.skills.length
+          ? item.skills.slice(0, 4)
+          : ['Creative Thinking', 'Portfolio Building', 'Storytelling', 'Digital Tools'],
+        steps: (item.steps && item.steps.trim().length > 10)
+          ? item.steps.trim()
+          : `Explore beginner projects in Class 11–12 → Look into NID / UCEED / NIFT / FTII / CUET or strong self-taught portfolios → Ship your first creative project.`
+      };
+    }
+
+    async function fetchAICareerRecommendations(streamLabel, passion, hobby, excludeTitles = []) {
+      const endpoint = '/api/career-ai';
+      let lastError = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              stream: streamLabel,
+              passion: passion || 'Open to explore',
+              hobby: hobby || 'Not specified',
+              excludeTitles
+            })
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const parsed = data?.careers;
+          if (!Array.isArray(parsed) || !parsed.length) throw new Error('Invalid AI list');
+          return parsed.map(item => normalizeCareer(item, streamLabel, passion, hobby));
+        } catch (err) {
+          lastError = err;
+          if (attempt < 2) {
+            await new Promise(res => setTimeout(res, 1000 * Math.pow(2, attempt)));
+          }
+        }
+      }
+      throw lastError || new Error('API request failed');
+    }
+
+    function renderCareerRoadmap() {
+      const form = document.getElementById('careerFinderForm');
+      const wrap = document.getElementById('cfResultsWrap');
+      const findAnother = document.getElementById('cfFindAnotherBtn');
+      const grid = document.getElementById('cfGrid');
+      const root = document.getElementById('cfRootNode');
+      if (!wrap || !grid || !root || !state.lastCareerQuery) return;
+
+      const { stream, passion, hobby } = state.lastCareerQuery;
+      const parts = [stream];
+      if (passion) parts.push(passion);
+      if (hobby) parts.push(hobby);
+      root.textContent = (passion || hobby)
+        ? parts.join('  +  ')
+        : `${stream} (Exploring options)`;
+
+      if (form) form.classList.add('hidden');
+      if (findAnother) findAnother.classList.remove('hidden');
+      wrap.classList.remove('hidden');
+
+      grid.innerHTML = state.careers.map((c, idx) => `
+        <button type="button" onclick="openCareerDetail(${idx})"
+          class="career-node-card ${state.selectedCareerIndex === idx ? 'selected' : ''}">
+          <span class="pill bg-[#e6f4f9] mb-2">#${idx + 1}</span>
+          <span class="font-black text-sm sm:text-base leading-snug">${escapeHtml(c.title)}</span>
+        </button>
+      `).join('');
+    }
+
+    function openCareerDetail(idx) {
+      const c = state.careers[idx];
+      if (!c) return;
+      state.selectedCareerIndex = idx;
+      renderCareerRoadmap();
+
+      document.getElementById('cdmBadge').textContent = `Path #${idx + 1} of ${state.careers.length}`;
+      document.getElementById('cdmTitle').textContent = c.title;
+      document.getElementById('cdmFit').textContent = c.fit;
+      document.getElementById('cdmSkills').innerHTML = c.skills.map(s => `<span class="pill bg-[#5eead4]">${escapeHtml(s)}</span>`).join('');
+      document.getElementById('cdmSteps').textContent = c.steps;
+      openModal('careerDetailModal');
+    }
+
+    function navigateCareerDetail(delta) {
+      if (!state.careers.length) return;
+      const next = (state.selectedCareerIndex + delta + state.careers.length) % state.careers.length;
+      openCareerDetail(next);
+    }
+
+    const careerFinderFormEl = document.getElementById('careerFinderForm');
+    if (careerFinderFormEl) {
+      careerFinderFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const stream = document.getElementById('cfStream').value;
+        const passion = document.getElementById('cfPassion').value.trim();
+        const hobby = document.getElementById('cfHobby').value.trim();
+        const btn = document.getElementById('cfSubmitBtn');
+        const badge = document.getElementById('cfModeBadge');
+        const form = document.getElementById('careerFinderForm');
+        const results = document.getElementById('cfResultsWrap');
+        const skeleton = document.getElementById('cfLoadingSkeleton');
+        const findAnother = document.getElementById('cfFindAnotherBtn');
+        const view = document.getElementById('careerFinderView');
+
+        state.lastCareerQuery = { stream, passion, hobby };
+        state.selectedCareerIndex = -1;
+        btn.disabled = true;
+        btn.textContent = 'Mapping Creative Paths...';
+
+        // Immediately hide form & old results, show skeleton loader, and scroll up
+        if (form) form.classList.add('hidden');
+        if (results) results.classList.add('hidden');
+        if (findAnother) findAnother.classList.add('hidden');
+        if (skeleton) skeleton.classList.remove('hidden');
+        if (view) view.scrollTo({ top: 0, behavior: 'smooth' });
+
+        try {
+          const aiResults = await fetchAICareerRecommendations(stream, passion, hobby, []);
+          state.careers = aiResults;
+          badge.textContent = '✨ Powered by Gemini Creative AI';
+        } catch (err) {
+          state.careers = CAREER_DB.map(c => normalizeCareer(c, stream, passion, hobby));
+          badge.textContent = '⚡ Quick-Match Creative Map (Fallback)';
+        } finally {
+          if (skeleton) skeleton.classList.add('hidden');
+          btn.disabled = false;
+          btn.textContent = 'Find My Career Options →';
+          renderCareerRoadmap();
+        }
+      });
+    }
+
+    async function loadMoreCareers() {
+      if (!state.lastCareerQuery) return;
+      const { stream, passion, hobby } = state.lastCareerQuery;
+      const btn = document.getElementById('cfLoadMoreBtn');
+      const grid = document.getElementById('cfGrid');
+      const excludeTitles = state.careers.map(c => c.title);
+
+      btn.disabled = true;
+      btn.textContent = 'Discovering more paths...';
+
+      // Append 5 Neo-Brutalist skeleton cards directly to #cfGrid while loading
+      const skeletonEls = [];
+      if (grid) {
+        for (let i = 0; i < 5; i++) {
+          const skel = document.createElement('div');
+          skel.className = 'career-node-card skeleton-card cf-more-skeleton';
+          skel.setAttribute('aria-hidden', 'true');
+          skel.innerHTML = `
+            <div class="skeleton-block h-5 w-12 rounded-full"></div>
+            <div class="skeleton-block h-4 w-4/5"></div>
+            <div class="skeleton-block h-4 w-3/5"></div>
+          `;
+          grid.appendChild(skel);
+          skeletonEls.push(skel);
+        }
+        skeletonEls[0]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      try {
+        const more = await fetchAICareerRecommendations(stream, passion, hobby, excludeTitles);
+        state.careers = [...state.careers, ...more];
+      } catch (err) {
+        const extras = CAREER_DB
+          .filter(c => !excludeTitles.includes(c.title))
+          .map(c => normalizeCareer(c, stream, passion, hobby));
+        state.careers = [...state.careers, ...extras];
+      } finally {
+        skeletonEls.forEach(el => el.remove());
+        btn.disabled = false;
+        btn.textContent = '+ Explore More Unique Careers';
+        renderCareerRoadmap();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ======================= UI & MODAL HELPERS =======================
+    function closeAllOverlays() {
+      document.querySelectorAll('.overlay-screen.active').forEach(el => el.classList.remove('active'));
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function openUpdatingModal(featureName) {
+      const title = document.getElementById('updatingTitle');
+      if (title) title.textContent = `${featureName} — Updating Now`;
+      openModal('updatingModal');
+    }
+
+    function openCloudStatusModal() {
+      const details = document.getElementById('cloudStatusDetails');
+      if (details) {
+        const mode = window.gmCloud?.mode || '🟡 Local Fallback Active';
+        const enabled = window.gmCloud?.enabled;
+        details.innerHTML = `
+          <div>${escapeHtml(mode)}</div>
+          <div class="text-xs font-semibold text-neutral-700">Project ID: <code>guideme-8709d</code></div>
+          <div class="text-xs font-semibold text-neutral-700">Cross-Device Sync: ${enabled ? 'Enabled (Firestore onSnapshot)' : 'Offline / Same-Browser Only'}</div>
+        `;
+      }
+      openModal('cloudStatusModal');
+    }
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('active');
+      });
+    });
+
+    // Init
+    renderMentors();
+
+    // ======================= PREMIUM WEB AUDIO SFX ENGINE =======================
+    const GuideMeSFX = (() => {
+      const STORAGE_KEY = 'guideme_sfx_muted';
+      let ctx = null;
+      let muted = false;
+
+      try {
+        muted = localStorage.getItem(STORAGE_KEY) === 'true';
+      } catch (_) {
+        muted = false;
+      }
+
+      function ensureContext() {
+        if (muted) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function updateToggleUI() {
+        const btn = document.getElementById('sfxToggleBtn');
+        if (btn) {
+          btn.textContent = muted ? '🔇' : '🔊';
+          btn.title = muted ? 'Sound Effects Muted (Click to unmute)' : 'Sound Effects On (Click to mute)';
+          btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+          btn.classList.toggle('bg-[#e6f4f9]', muted);
+          btn.classList.toggle('bg-white', !muted);
+        }
+        const mBtn = document.getElementById('sfxToggleBtnMobile');
+        if (mBtn) {
+          mBtn.textContent = muted ? '🔇 Sound Effects: Off' : '🔊 Sound Effects: On';
+        }
+      }
+
+      function playTone({
+        type = 'sine',
+        freq = 440,
+        endFreq = null,
+        duration = 0.08,
+        volume = 0.06,
+        delay = 0,
+        filterFreq = 2600
+      } = {}) {
+        const ac = ensureContext();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const filter = ac.createBiquadFilter();
+          const gain = ac.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(filterFreq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + Math.min(0.012, duration * 0.25));
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {}
+      }
+
+      // Soft tactile low-pass micro-tap (Apple/Linear style)
+      function click() {
+        playTone({ type: 'triangle', freq: 520, endFreq: 210, duration: 0.045, volume: 0.055, filterFreq: 1600 });
+      }
+
+      // Crisp ascending dual-tone pluck for wizard Next
+      function stepNext() {
+        playTone({ type: 'sine', freq: 523.25, endFreq: 540, duration: 0.09, volume: 0.05, delay: 0, filterFreq: 2800 });
+        playTone({ type: 'triangle', freq: 659.25, endFreq: 680, duration: 0.12, volume: 0.045, delay: 0.055, filterFreq: 2600 });
+      }
+
+      // Gentle descending muted pop for Back / Reset / Find Another
+      function stepBack() {
+        playTone({ type: 'sine', freq: 440, endFreq: 310, duration: 0.085, volume: 0.045, filterFreq: 1500 });
+      }
+
+      // Smooth airy rising filter-sweep chime on form submit
+      function submit() {
+        const ac = ensureContext();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const filter = ac.createBiquadFilter();
+          const gain = ac.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.24);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(700, now);
+          filter.frequency.exponentialRampToValueAtTime(3200, now + 0.22);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.055, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } catch (_) {}
+        playTone({ type: 'triangle', freq: 783.99, duration: 0.16, volume: 0.035, delay: 0.12, filterFreq: 2400 });
+      }
+
+      // Warm ocean-teal harmonic chord (C5-E5-G5-B5) when roadmap finishes rendering
+      function success() {
+        const notes = [523.25, 659.25, 783.99, 987.77];
+        notes.forEach((freq, idx) => {
+          playTone({
+            type: idx % 2 === 0 ? 'sine' : 'triangle',
+            freq,
+            duration: 0.42 + idx * 0.06,
+            volume: 0.042,
+            delay: idx * 0.065,
+            filterFreq: 2600
+          });
+        });
+      }
+
+      // Crisp bright glass/wooden ping when opening a career node card
+      function cardSelect() {
+        playTone({ type: 'sine', freq: 880, endFreq: 860, duration: 0.11, volume: 0.045, filterFreq: 3400 });
+        playTone({ type: 'triangle', freq: 1318.5, duration: 0.08, volume: 0.022, delay: 0.01, filterFreq: 3000 });
+      }
+
+      // Subtle soft bubble-pop upward blip when sending a chat message
+      function messageSent() {
+        playTone({ type: 'sine', freq: 380, endFreq: 690, duration: 0.075, volume: 0.05, filterFreq: 2200 });
+      }
+
+      // Gentle dual-bell chime when a reply arrives or modal opens
+      function notify() {
+        playTone({ type: 'sine', freq: 587.33, duration: 0.18, volume: 0.038, delay: 0, filterFreq: 2600 });
+        playTone({ type: 'sine', freq: 880, duration: 0.24, volume: 0.032, delay: 0.08, filterFreq: 2800 });
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        try {
+          localStorage.setItem(STORAGE_KEY, String(muted));
+        } catch (_) {}
+        updateToggleUI();
+        if (!muted) {
+          ensureContext();
+          click();
+        }
+      }
+
+      // Unlock AudioContext seamlessly on first user gesture
+      const unlockOnce = () => {
+        ensureContext();
+        window.removeEventListener('pointerdown', unlockOnce);
+        window.removeEventListener('keydown', unlockOnce);
+      };
+      window.addEventListener('pointerdown', unlockOnce, { passive: true });
+      window.addEventListener('keydown', unlockOnce, { passive: true });
+
+      // Delegated subtle click feedback for general interactive buttons/links
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('button, a[href]');
+        if (!target || target.disabled) return;
+        if (target.id === 'sfxToggleBtn' || target.id === 'sfxToggleBtnMobile') return;
+        if (target.classList.contains('career-node-card')) return;
+        if (target.id === 'cfSubmitBtn' || target.id === 'cfFindAnotherBtn') return;
+        if (target.closest('#careerFinderForm') && /Next|Back|Skip/.test(target.textContent || '')) return;
+        click();
+      });
+
+      // Wrap key app actions safely without changing existing signatures
+      const _openCareerFinder = window.openCareerFinder;
+      if (typeof _openCareerFinder === 'function') {
+        window.openCareerFinder = function (...args) {
+          notify();
+          return _openCareerFinder.apply(this, args);
+        };
+      }
+
+      const _goToCareerStep = window.goToCareerStep;
+      if (typeof _goToCareerStep === 'function') {
+        window.goToCareerStep = function (step, ...rest) {
+          const prev = state.careerStep || 1;
+          const res = _goToCareerStep.apply(this, [step, ...rest]);
+          if (step > prev) stepNext();
+          else if (step < prev) stepBack();
+          return res;
+        };
+      }
+
+      const _resetCareerFinder = window.resetCareerFinder;
+      if (typeof _resetCareerFinder === 'function') {
+        window.resetCareerFinder = function (...args) {
+          stepBack();
+          return _resetCareerFinder.apply(this, args);
+        };
+      }
+
+      const _openCareerDetail = window.openCareerDetail;
+      if (typeof _openCareerDetail === 'function') {
+        window.openCareerDetail = function (...args) {
+          cardSelect();
+          return _openCareerDetail.apply(this, args);
+        };
+      }
+
+      const _renderCareerRoadmap = window.renderCareerRoadmap;
+      let lastSuccessCount = -1;
+      if (typeof _renderCareerRoadmap === 'function') {
+        window.renderCareerRoadmap = function (...args) {
+          const wasHidden = document.getElementById('cfResultsWrap')?.classList.contains('hidden');
+          const res = _renderCareerRoadmap.apply(this, args);
+          if (wasHidden && state.careers.length > 0 && state.careers.length !== lastSuccessCount) {
+            lastSuccessCount = state.careers.length;
+            success();
+          } else if (wasHidden) {
+            success();
+          }
+          return res;
+        };
+      }
+
+      const _openModal = window.openModal;
+      if (typeof _openModal === 'function') {
+        window.openModal = function (id, ...rest) {
+          if (id !== 'careerDetailModal') notify();
+          return _openModal.apply(this, [id, ...rest]);
+        };
+      }
+
+      // Hook form submit & chat sends
+      const cfForm = document.getElementById('careerFinderForm');
+      if (cfForm) cfForm.addEventListener('submit', () => submit());
+
+      const sChatForm = document.getElementById('sessionChatForm');
+      if (sChatForm) sChatForm.addEventListener('submit', () => messageSent());
+
+      const pChatForm = document.getElementById('panelChatForm');
+      if (pChatForm) pChatForm.addEventListener('submit', () => messageSent());
+
+      updateToggleUI();
+
+      return {
+        click,
+        stepNext,
+        stepBack,
+        submit,
+        success,
+        cardSelect,
+        messageSent,
+        messageReceived: notify,
+        notify,
+        toggleMute,
+        isMuted: () => muted
+      };
+    })();
+    window.GuideMeSFX = GuideMeSFX;
+
+    // ======================= BACKGROUND PARTICLE NETWORK =======================
+    (function initBgParticles() {
+      const canvas = document.getElementById('bgParticles');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const COLORS = [
+        { r: 0, g: 80, b: 122 },    // #00507a
+        { r: 0, g: 130, b: 196 },   // #0082c4
+        { r: 45, g: 212, b: 191 }   // #2dd4bf
+      ];
+      const MAX_DIST = 130;
+      const MAX_PARTICLES = 150;
+      const MIN_PARTICLES = 32;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      let rafId = null;
+
+      function targetParticleCount(w, h) {
+        // Scale density proportionally to full document area (~1 particle per 24,000 px²), capped for smooth performance
+        const areaCount = Math.round((w * h) / 24000);
+        return Math.max(MIN_PARTICLES, Math.min(MAX_PARTICLES, areaCount));
+      }
+
+      function createParticle() {
+        const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          radius: 1.8 + Math.random() * 2.2,
+          alpha: 0.22 + Math.random() * 0.23,
+          color: c
+        };
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const nextWidth = Math.max(document.documentElement.scrollWidth, window.innerWidth);
+        const nextHeight = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+
+        if (nextWidth === width && nextHeight === height) return;
+
+        width = nextWidth;
+        height = nextHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const desired = targetParticleCount(width, height);
+        if (particles.length === 0) {
+          particles = Array.from({ length: desired }, createParticle);
+        } else {
+          // Keep existing particles inside updated document bounds
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x = Math.max(p.radius, Math.min(width - p.radius, p.x));
+            p.y = Math.max(p.radius, Math.min(height - p.radius, p.y));
+          }
+          if (particles.length < desired) {
+            while (particles.length < desired) particles.push(createParticle());
+          } else if (particles.length > desired) {
+            particles.length = desired;
+          }
+        }
+      }
+
+      function drawFrame(advance) {
+        ctx.clearRect(0, 0, width, height);
+
+        // Update positions and bounce off full document edges
+        if (advance) {
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x <= p.radius || p.x >= width - p.radius) {
+              p.vx *= -1;
+              p.x = Math.max(p.radius, Math.min(width - p.radius, p.x));
+            }
+            if (p.y <= p.radius || p.y >= height - p.radius) {
+              p.vy *= -1;
+              p.y = Math.max(p.radius, Math.min(height - p.radius, p.y));
+            }
+          }
+        }
+
+        // Draw distance-fading connecting lines
+        for (let i = 0; i < particles.length; i++) {
+          const a = particles[i];
+          for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < MAX_DIST) {
+              const strength = 1 - dist / MAX_DIST;
+              ctx.strokeStyle = `rgba(0, 80, 122, ${(strength * 0.22).toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw particles
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${p.alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function animate() {
+        drawFrame(true);
+        rafId = requestAnimationFrame(animate);
+      }
+
+      resizeCanvas();
+      if (prefersReducedMotion) {
+        drawFrame(false);
+      } else {
+        animate();
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        if (prefersReducedMotion) drawFrame(false);
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          resizeCanvas();
+          if (prefersReducedMotion) drawFrame(false);
+        });
+        ro.observe(document.body);
+      }
+    })();
+  </script>
+</body>
+</html>
