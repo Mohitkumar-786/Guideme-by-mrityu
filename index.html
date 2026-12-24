@@ -3619,29 +3619,56 @@
       const sendBtn = document.getElementById('cdmAiSendBtn');
       if (sendBtn) sendBtn.disabled = true;
 
-      try {
-        const res = await fetch('/api/career-ai', {
+      const apiKey = ""; // Leave empty in Canvas; runtime supplies the key automatically.
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are a friendly, supportive, concise Indian career counselor chatbot inside GuideMe.
+You are currently helping a Class 10th–12th student explore the career: "${career.title}".
+Career context:
+- Estimated Annual Income (India): ${career.salary || '₹4–8 LPA (starting) • ₹12–25 LPA (experienced)'}
+- Why it fits: ${career.fit || ''}
+- Key Skills: ${(career.skills || []).join(', ')}
+- Next Steps & Exams: ${career.steps || ''}
+
+Respond naturally like a real chatbot (warmly reply to greetings like hi/hello/how are you/thanks/bye). Keep answers short, practical, encouraging, and tailored to students in India.`;
+
+      const recentTurns = cdmAiHistory[key]
+        .slice(0, -1) // exclude the "Thinking..." placeholder
+        .slice(-8)
+        .map((m) => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+      const payload = {
+        contents: recentTurns,
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        }
+      };
+
+      const callGeminiWithBackoff = async (attempt = 0) => {
+        const response = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            stream: state.lastCareerQuery?.stream || 'Unpredicted',
-            passion: `${career.title} — Student question: ${text}`,
-            hobby: state.lastCareerQuery?.hobby || '',
-            mode: 'chat'
-          })
+          body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const raw = await res.text();
-        let replyText = '';
-        try {
-          const parsed = JSON.parse(raw);
-          replyText = parsed.reply || parsed.answer || parsed.message || '';
-        } catch (_) {
-          replyText = raw.trim();
+        if (!response.ok) {
+          if ((response.status === 429 || response.status >= 500) && attempt < 3) {
+            await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+            return callGeminiWithBackoff(attempt + 1);
+          }
+          throw new Error(`HTTP ${response.status}`);
         }
+        return response.json();
+      };
+
+      try {
+        const result = await callGeminiWithBackoff();
+        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
         cdmAiHistory[key][cdmAiHistory[key].length - 1] = {
           role: 'ai',
-          text: replyText || buildLocalCareerReply(career, text)
+          text: replyText ? replyText.trim() : buildLocalCareerReply(career, text)
         };
       } catch (_) {
         cdmAiHistory[key][cdmAiHistory[key].length - 1] = {
