@@ -3619,9 +3619,6 @@
       const sendBtn = document.getElementById('cdmAiSendBtn');
       if (sendBtn) sendBtn.disabled = true;
 
-      const apiKey = ""; // Leave empty in Canvas; runtime supplies the key automatically.
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
       const systemPrompt = `You are a friendly, supportive, concise Indian career counselor chatbot inside GuideMe.
 You are currently helping a Class 10th–12th student explore the career: "${career.title}".
 Career context:
@@ -3637,38 +3634,38 @@ Respond naturally like a real chatbot (warmly reply to greetings like hi/hello/h
         .slice(-8)
         .map((m) => ({
           role: m.role === 'user' ? 'user' : 'model',
-          parts: [{ text: m.text }]
+          text: m.text
         }));
 
-      const payload = {
-        contents: recentTurns,
-        systemInstruction: {
-          parts: [{ text: systemPrompt }]
-        }
-      };
-
-      const callGeminiWithBackoff = async (attempt = 0) => {
-        const response = await fetch(apiUrl, {
+      try {
+        const response = await fetch('/api/career-ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            mode: 'chat',
+            careerTitle: career.title,
+            careerContext: career,
+            message: text,
+            systemPrompt,
+            history: recentTurns
+          })
         });
+
         if (!response.ok) {
-          if ((response.status === 429 || response.status >= 500) && attempt < 3) {
-            await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
-            return callGeminiWithBackoff(attempt + 1);
-          }
           throw new Error(`HTTP ${response.status}`);
         }
-        return response.json();
-      };
 
-      try {
-        const result = await callGeminiWithBackoff();
-        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const data = await response.json();
+        const replyText =
+          data?.reply ||
+          data?.text ||
+          data?.message ||
+          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          '';
+
         cdmAiHistory[key][cdmAiHistory[key].length - 1] = {
           role: 'ai',
-          text: replyText ? replyText.trim() : buildLocalCareerReply(career, text)
+          text: replyText ? String(replyText).trim() : buildLocalCareerReply(career, text)
         };
       } catch (_) {
         cdmAiHistory[key][cdmAiHistory[key].length - 1] = {
