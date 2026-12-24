@@ -3574,18 +3574,35 @@
     }
 
     function buildLocalCareerReply(career, question) {
-      const q = question.toLowerCase();
+      const q = String(question || '').trim().toLowerCase();
+      const title = career?.title || 'this career';
+
+      if (/^(hi|hii+|hello+|hey+|heyy+|namaste|good morning|good afternoon|good evening|yo|sup)\b/.test(q)) {
+        return `Hey! 👋 Great to chat with you! We're exploring **${title}** right now. Ask me anything about its salary, exams, skills, or how to start—or just tell me what's on your mind.`;
+      }
+      if (q.includes('how are you') || q.includes('how r u') || q.includes('kaise ho')) {
+        return `I'm doing great and ready to help you, thanks for asking! 😊 What would you like to know about **${title}**?`;
+      }
+      if (q.includes('thank') || q.includes('thx') || q.includes('ty')) {
+        return `You're welcome! Anytime you need help planning **${title}** or picking another path, just ask. You've got this! ✨`;
+      }
+      if (q.includes('bye') || q.includes('goodbye') || q.includes('see you')) {
+        return `Bye! All the best with your journey toward **${title}**. Come back anytime you have more questions! 🚀`;
+      }
+      if (q.includes('who are you') || q.includes('your name')) {
+        return `I'm the **GuideMe AI Assistant**—here to help you explore **${title}** and figure out your next steps after 10th & 12th.`;
+      }
       if (q.includes('salary') || q.includes('pay') || q.includes('income') || q.includes('money')) {
-        return `For **${career.title}** in India, typical earnings are **${career.salary || '₹4–8 LPA (starting) • ₹12–25 LPA (experienced)'}**. Building strong projects and internships early can push you to the upper range faster.`;
+        return `For **${title}** in India, typical earnings are **${career.salary || '₹4–8 LPA (starting) • ₹12–25 LPA (experienced)'}**. Building strong projects and internships early can push you to the upper range faster.`;
       }
       if (q.includes('exam') || q.includes('college') || q.includes('degree') || q.includes('study')) {
-        return `Recommended path for **${career.title}**: ${career.steps}`;
+        return `Recommended path for **${title}**: ${career.steps}`;
       }
       if (q.includes('skill') || q.includes('learn') || q.includes('start') || q.includes('11') || q.includes('12')) {
         const skills = (career.skills || []).join(', ');
-        return `To start early in **${career.title}**, focus on: **${skills || 'Core Fundamentals'}**. Try making 1–2 small beginner projects this month so you have real work to show.`;
+        return `To start early in **${title}**, focus on: **${skills || 'Core Fundamentals'}**. Try making 1–2 small beginner projects this month so you have real work to show.`;
       }
-      return `**${career.title}** is a strong fit because: ${career.fit} Next step: ${career.steps}`;
+      return `**${title}** is a strong fit because: ${career.fit} Next step: ${career.steps}`;
     }
 
     async function sendCdmAiMessage(question) {
@@ -3603,26 +3620,28 @@
       if (sendBtn) sendBtn.disabled = true;
 
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 7000);
-        const res = await fetch('/api/career-chat', {
+        const res = await fetch('/api/career-ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
           body: JSON.stringify({
-            careerTitle: career.title,
-            careerContext: career,
-            question: text,
-            history: cdmAiHistory[key].slice(0, -1).slice(-6)
+            stream: state.lastCareerQuery?.stream || 'Unpredicted',
+            passion: `${career.title} — Student question: ${text}`,
+            hobby: state.lastCareerQuery?.hobby || '',
+            mode: 'chat'
           })
         });
-        clearTimeout(timeoutId);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const reply = data?.reply || data?.answer || data?.text;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.text();
+        let replyText = '';
+        try {
+          const parsed = JSON.parse(raw);
+          replyText = parsed.reply || parsed.answer || parsed.message || '';
+        } catch (_) {
+          replyText = raw.trim();
+        }
         cdmAiHistory[key][cdmAiHistory[key].length - 1] = {
           role: 'ai',
-          text: reply ? String(reply) : buildLocalCareerReply(career, text)
+          text: replyText || buildLocalCareerReply(career, text)
         };
       } catch (_) {
         cdmAiHistory[key][cdmAiHistory[key].length - 1] = {
